@@ -1,6 +1,6 @@
-const sequelize = require('../config/database');
+import sequelize from '../config/database.js';
 
-exports.check = async (req, res) => {
+export const check = async (req, res) => {
   try {
     await sequelize.authenticate();
     res.json({ api: 'ok', baseDeDatos: 'ok' });

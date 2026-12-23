@@ -1,6 +1,11 @@
-require('dotenv').config({ quiet: true });
+import dotenv from 'dotenv';
 
-module.exports = {
+dotenv.config({ quiet: true });
+
+export default {
+  jwtSecret: process.env.JWT_SECRET,
+  // 8 h cubre una jornada escolar sin dejar sesiones abiertas de un día a otro
+  jwtExpiresIn: process.env.JWT_EXPIRES_IN || '8h',
   port: Number(process.env.PORT) || 4000,
   databaseUrl: process.env.DATABASE_URL,
   databaseUrlDirect: process.env.DATABASE_URL_UNPOOLED,

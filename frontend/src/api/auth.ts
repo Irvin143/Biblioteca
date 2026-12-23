@@ -1,10 +1,20 @@
 import { isAxiosError } from 'axios'
+import { cerrarSesion } from '../context/sesion'
 import type { Credenciales, Rol, Sesion } from '../types/auth'
 import { api } from './client'
 
 export async function iniciarSesion(rol: Rol, credenciales: Credenciales) {
   const { data } = await api.post<Sesion>(`/auth/login/${rol}`, credenciales)
   return data
+}
+
+export async function salirDeSesion() {
+  try {
+    await api.post('/auth/logout')
+  } finally {
+    // La sesión local se borra aunque el servidor no responda
+    cerrarSesion()
+  }
 }
 
 export function mensajeDeError(error: unknown) {

@@ -1,6 +1,6 @@
-const env = require('./src/config/env');
+import env from './src/config/env.js';
 
-module.exports = {
+export default {
   client: 'pg',
   connection: {
     // Las migraciones usan la conexión directa de Neon (sin pooler) si existe

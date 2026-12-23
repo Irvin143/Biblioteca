@@ -5,6 +5,7 @@ import { iniciarSesion, mensajeDeError } from '../api/auth'
 import { CampoTexto } from '../components/CampoTexto'
 import { Logo } from '../components/Logo'
 import { guardarSesion } from '../context/sesion'
+import { useToast } from '../context/toast'
 import { INICIO } from '../routes/inicio'
 import type { Rol } from '../types/auth'
 
@@ -15,26 +16,30 @@ const ROLES: { valor: Rol; nombre: string }[] = [
 
 export default function Login() {
   const navigate = useNavigate()
+  const toast = useToast()
   const [rol, setRol] = useState<Rol>('alumno')
   const [verPassword, setVerPassword] = useState(false)
   const [enviando, setEnviando] = useState(false)
-  const [error, setError] = useState('')
 
   async function enviar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault()
     const datos = new FormData(evento.currentTarget)
-    setError('')
     setEnviando(true)
 
     try {
+      console.log('Iniciando sesión con rol:', rol, 'y credenciales:', {
+        email: String(datos.get('email')).trim(),
+        password: String(datos.get('password')),
+      })
       const sesion = await iniciarSesion(rol, {
         email: String(datos.get('email')).trim(),
         password: String(datos.get('password')),
       })
       guardarSesion(sesion, datos.has('recordar'))
+      toast.exito(`Bienvenido, ${sesion.usuario.nombre}`)
       navigate(INICIO[sesion.usuario.rol], { replace: true })
     } catch (e) {
-      setError(mensajeDeError(e))
+      toast.error(mensajeDeError(e))
     } finally {
       setEnviando(false)
     }
@@ -90,7 +95,6 @@ export default function Login() {
                     checked={rol === valor}
                     onChange={() => {
                       setRol(valor)
-                      setError('')
                     }}
                   />
                   {nombre}
@@ -141,12 +145,6 @@ export default function Login() {
                 Mantener sesión iniciada
               </label>
             </div>
-
-            {error && (
-              <p role="alert" className="rounded-lg bg-red-50 px-3.5 py-2.5 text-sm text-red-700">
-                {error}
-              </p>
-            )}
 
             <button
               type="submit"
