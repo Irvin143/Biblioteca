@@ -1,7 +1,11 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { getAuth } from '../context/sesion'
 import { Layout } from '../layouts/Layout'
+import BuscarLibros from '../pages/BuscarLibros'
+import Catalogo from '../pages/Catalogo'
 import Login from '../pages/Login'
+import MisPrestamos from '../pages/MisPrestamos'
+import Prestamos from '../pages/Prestamos'
 import EnConstruccion from '../pages/EnConstruccion'
 import { INICIO } from './inicio'
 import { RutaProtegida } from './RutaProtegida'
@@ -21,15 +25,15 @@ export function Rutas() {
       {/* Protegidas: comparten el sidebar */}
       <Route element={<RutaProtegida roles={['alumno', 'bibliotecario']} />}>
         <Route element={<Layout />}>
-          <Route path="/catalogo" element={<EnConstruccion titulo="Catálogo" />} />
+          <Route path="/catalogo" element={<Catalogo />} />
 
           <Route element={<RutaProtegida roles={['alumno']} />}>
-            <Route path="/mis-prestamos" element={<EnConstruccion titulo="Mis préstamos" />} />
+            <Route path="/mis-prestamos" element={<MisPrestamos />} />
           </Route>
 
           <Route element={<RutaProtegida roles={['bibliotecario']} />}>
-            <Route path="/prestamos" element={<EnConstruccion titulo="Préstamos" />} />
-            <Route path="/buscar" element={<EnConstruccion titulo="Agregar libros" />} />
+            <Route path="/prestamos" element={<Prestamos />} />
+            <Route path="/buscar" element={<BuscarLibros />} />
             <Route path="/alumnos" element={<EnConstruccion titulo="Alumnos" />} />
           </Route>
         </Route>

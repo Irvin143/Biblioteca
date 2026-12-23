@@ -1,7 +1,12 @@
 import { Navigate, Outlet } from 'react-router-dom'
 import { getAuth } from '../context/sesion'
 import type { Rol } from '../types/auth'
-import { INICIO } from './inicio'
+
+const INICIO: Record<Rol, string> = {
+  alumno: '/catalogo',
+  bibliotecario: '/prestamos',
+}
+
 
 export function RutaProtegida({ roles }: { roles: Rol[] }) {
   const auth = getAuth()

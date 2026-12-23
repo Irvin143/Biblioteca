@@ -1,0 +1,117 @@
+import { Search } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { listarLibros } from '../api/libros'
+import { TarjetaLibro } from '../components/TarjetaLibro'
+import type { PaginaLibros } from '../types/libro'
+
+export default function Catalogo() {
+  const [texto, setTexto] = useState('')
+  const [q, setQ] = useState('')
+  const [soloDisponibles, setSoloDisponibles] = useState(false)
+  const [pagina, setPagina] = useState(1)
+  const [intento, setIntento] = useState(0)
+  const [respuesta, setRespuesta] = useState<{ clave: string; datos?: PaginaLibros }>()
+
+  // Espera a que el usuario deje de escribir antes de buscar
+  useEffect(() => {
+    const espera = setTimeout(() => {
+      setQ(texto.trim())
+      setPagina(1)
+    }, 400)
+    return () => clearTimeout(espera)
+  }, [texto])
+
+  const clave = JSON.stringify([q, soloDisponibles, pagina, intento])
+
+  useEffect(() => {
+    // Cancela la petición anterior para que no llegue una respuesta vieja
+    const control = new AbortController()
+    listarLibros({ q: q || undefined, disponible: soloDisponibles || undefined, pagina }, control.signal)
+      .then((datos) => setRespuesta({ clave, datos }))
+      .catch(() => {
+        if (!control.signal.aborted) setRespuesta({ clave })
+      })
+    return () => control.abort()
+  }, [q, soloDisponibles, pagina, clave])
+
+  const cargando = respuesta?.clave !== clave
+  const datos = respuesta?.datos
+
+  return (
+    <>
+      <h1 className="font-serif text-3xl font-semibold text-stone-900">Catálogo</h1>
+
+      <div className="mt-6 flex flex-wrap items-center gap-4">
+        <label className="relative block w-full max-w-md">
+          <span className="sr-only">Buscar por título o autor</span>
+          <Search size={18} className="absolute top-1/2 left-3 -translate-y-1/2 text-stone-400" aria-hidden="true" />
+          <input
+            type="search"
+            value={texto}
+            onChange={(e) => setTexto(e.target.value)}
+            maxLength={100}
+            placeholder="Buscar por título o autor"
+            className="w-full rounded-lg border border-stone-300 bg-white py-2.5 pr-3 pl-10 focus:border-emerald-700 focus:ring-3 focus:ring-emerald-700/15 focus:outline-none"
+          />
+        </label>
+        <label className="flex items-center gap-2 text-sm text-stone-600">
+          <input
+            type="checkbox"
+            checked={soloDisponibles}
+            onChange={(e) => {
+              setSoloDisponibles(e.target.checked)
+              setPagina(1)
+            }}
+            className="size-4 accent-emerald-800"
+          />
+          Solo disponibles
+        </label>
+      </div>
+
+      {cargando ? (
+        <p role="status" className="mt-10 text-stone-500">Cargando libros…</p>
+      ) : !datos ? (
+        <div role="alert" className="mt-10 text-red-700">
+          No pudimos cargar el catálogo.{' '}
+          <button type="button" onClick={() => setIntento((n) => n + 1)} className="cursor-pointer font-semibold underline">
+            Reintentar
+          </button>
+        </div>
+      ) : datos.libros.length === 0 ? (
+        <p className="mt-10 text-stone-500">No encontramos libros con esa búsqueda.</p>
+      ) : (
+        <>
+          <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-5">
+            {datos.libros.map((libro) => (
+              <TarjetaLibro key={libro.id} libro={libro} />
+            ))}
+          </div>
+
+          {datos.paginas > 1 && (
+            <nav aria-label="Páginas" className="mt-8 flex items-center justify-center gap-4 text-sm">
+              <button
+                type="button"
+                disabled={pagina === 1}
+                onClick={() => setPagina((p) => p - 1)}
+                className="cursor-pointer rounded-lg border border-stone-300 px-4 py-2 disabled:cursor-default disabled:opacity-40"
+              >
+                Anterior
+              </button>
+              <span className="text-stone-600">
+                {pagina} de {datos.paginas}
+              </span>
+              <button
+                type="button"
+                disabled={pagina >= datos.paginas}
+                onClick={() => setPagina((p) => p + 1)}
+                className="cursor-pointer rounded-lg border border-stone-300 px-4 py-2 disabled:cursor-default disabled:opacity-40"
+              >
+                Siguiente
+              </button>
+            </nav>
+          )}
+        </>
+      )}
+    </>
+  )
+}

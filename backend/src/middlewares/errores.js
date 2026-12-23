@@ -7,6 +7,10 @@ export const noEncontrado = () => {
 // Express identifica el manejador de errores por sus cuatro parámetros
 // eslint-disable-next-line no-unused-vars
 export const manejarErrores = (error, req, res, next) => {
+  // Dos registros simultáneos del mismo dato
+  if (error.name === 'SequelizeUniqueConstraintError') {
+    return res.status(409).json({ error: 'Ese registro ya existe' });
+  }
   const status = error.status || 500;
   if (status >= 500) console.error(error);
   const mensaje =
