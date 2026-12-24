@@ -4,6 +4,7 @@ import { listarLibros } from '../api/libros'
 import { ModalEditar } from '../components/ModalEditar'
 import { TarjetaLibro } from '../components/TarjetaLibro'
 import type { PaginaLibros } from '../types/libro'
+import { EsqueletoCatalogo } from '../components/EsqueletoTarjetaLibro'
 
 export default function Catalogo() {
   const [texto, setTexto] = useState('')
@@ -71,7 +72,7 @@ export default function Catalogo() {
       </div>
 
       {cargando ? (
-        <p role="status" className="mt-10 text-stone-500">Cargando libros…</p>
+        <EsqueletoCatalogo cantidad={10} />
       ) : !datos ? (
         <div role="alert" className="mt-10 text-red-700">
           No pudimos cargar el catálogo.{' '}

@@ -7,6 +7,7 @@ import { ModalPrestamo } from '../components/ModalPrestamo'
 import { TablaPrestamos } from '../components/TablaPrestamos'
 import { useToast } from '../context/toast'
 import type { EstadoPrestamo, PaginaPrestamos, Prestamo } from '../types/prestamo'
+import { EsqueletoTabla } from '../components/EsqueletoTabla'
 
 const FILTROS: { valor?: EstadoPrestamo; nombre: string }[] = [
   { nombre: 'Todos' },
@@ -31,17 +32,10 @@ export default function Prestamos() {
   const recargar = useCallback(() => setVersion((v) => v + 1), [])
 
   // Espera a que el usuario deje de escribir antes de buscar
-  useEffect(() => {
-    const espera = setTimeout(() => {
-      const siguiente = texto.trim()
-      setQ((actual) => {
-        if (actual === siguiente) return actual
-        setPagina(1)
-        return siguiente
-      })
-    }, 400)
-    return () => clearTimeout(espera)
-  }, [texto])
+useEffect(() => {
+  const espera = setTimeout(() => setQ(texto.trim()), 400)
+  return () => clearTimeout(espera)
+}, [texto])
 
   useEffect(() => {
     let vigente = true
@@ -96,7 +90,10 @@ export default function Prestamos() {
           <input
             type="search"
             value={texto}
-            onChange={(e) => setTexto(e.target.value)}
+            onChange={(e) => {
+                setTexto(e.target.value)
+                setPagina(1)
+            }}
             maxLength={100}
             placeholder="Buscar por alumno o libro"
             className="w-full rounded-lg border border-stone-300 bg-white py-2.5 pr-3 pl-10 focus:border-emerald-700 focus:ring-3 focus:ring-emerald-700/15 focus:outline-none"
@@ -151,9 +148,9 @@ export default function Prestamos() {
 
       {datos ? (
         <TablaPrestamos prestamos={datos.prestamos} conAlumno onDevolver={setPorDevolver} />
-      ) : (
-        <p role="status" className="mt-8 text-stone-500">Cargando…</p>
-      )}
+        ) : (
+        <EsqueletoTabla columnas={6} filas={5} />
+        )}
 
       {datos && datos.paginas > 1 && (
         <nav aria-label="Páginas" className="mt-6 flex items-center justify-center gap-4 text-sm">

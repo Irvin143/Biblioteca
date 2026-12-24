@@ -7,6 +7,7 @@ import { Tabla } from '../components/Tabla'
 import { useToast } from '../context/toast'
 import type { Alumno } from '../types/prestamo'
 import { normalizar } from '../utils/texto'
+import { EsqueletoTabla } from '../components/EsqueletoTabla'
 
 export default function Alumnos() {
   const toast = useToast()
@@ -71,7 +72,7 @@ export default function Alumnos() {
           ]}
         />
       ) : (
-        <p role="status" className="mt-8 text-stone-500">Cargando…</p>
+        <EsqueletoTabla columnas={6} filas={5} />
       )}
 
       {modal && (

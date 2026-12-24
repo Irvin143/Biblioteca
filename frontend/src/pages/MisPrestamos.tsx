@@ -5,6 +5,7 @@ import { misPrestamos } from '../api/prestamos'
 import { TablaPrestamos } from '../components/TablaPrestamos'
 import type { EstadoPrestamo, Prestamo } from '../types/prestamo'
 import { normalizar } from '../utils/texto'
+import { EsqueletoTabla } from '../components/EsqueletoTabla'
 
 const FILTROS: { valor?: EstadoPrestamo; nombre: string }[] = [
   { nombre: 'Todos' },
@@ -64,7 +65,7 @@ export default function MisPrestamos() {
       ) : filtrados ? (
         <TablaPrestamos prestamos={filtrados} />
       ) : (
-        <p role="status" className="mt-8 text-stone-500">Cargando…</p>
+        <EsqueletoTabla columnas={6} filas={5} />
       )}
     </>
   )

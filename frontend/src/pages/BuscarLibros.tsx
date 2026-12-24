@@ -43,17 +43,46 @@ export default function BuscarLibros() {
       />
 
       {cargando ? (
-        <p role="status" className="mt-8 text-stone-500">Buscando…</p>
+        <EsqueletoResultados />
       ) : q.length < 3 ? null : respuesta?.error ? (
         <p role="alert" className="mt-8 text-red-700">{respuesta.error}</p>
       ) : respuesta?.libros?.length === 0 ? (
         <p className="mt-8 text-stone-500">Sin resultados.</p>
       ) : (
         <ul className="mt-8 max-w-3xl space-y-3">
-          {respuesta?.libros?.map((libro) => <Fila key={libro.olid} libro={libro} />)}
+          {respuesta?.libros?.map((libro) => (
+            <Fila key={`${libro.olid}-${libro.registrado}`} libro={libro} />
+          ))}
         </ul>
       )}
     </>
+  )
+}
+
+function EsqueletoResultados({ filas = 4 }: { filas?: number }) {
+  return (
+    <ul
+      role="status"
+      aria-live="polite"
+      aria-label="Buscando libros"
+      className="mt-8 max-w-3xl space-y-3"
+    >
+      <span className="sr-only">Buscando…</span>
+      {Array.from({ length: filas }, (_, i) => (
+        <li
+          key={i}
+          aria-hidden="true"
+          className="flex flex-wrap items-center gap-4 rounded-xl border border-stone-200 bg-white p-3"
+        >
+          <div className="h-20 w-14 shrink-0 animate-pulse rounded bg-stone-200 motion-reduce:animate-none" />
+          <div className="min-w-40 flex-1 space-y-2">
+            <div className="h-4 w-2/3 animate-pulse rounded bg-stone-200 motion-reduce:animate-none" />
+            <div className="h-3.5 w-1/3 animate-pulse rounded bg-stone-200/80 motion-reduce:animate-none" />
+          </div>
+          <div className="h-9 w-36 animate-pulse rounded-lg bg-stone-200/80 motion-reduce:animate-none" />
+        </li>
+      ))}
+    </ul>
   )
 }
 
