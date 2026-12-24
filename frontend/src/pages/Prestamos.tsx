@@ -1,7 +1,7 @@
-import { Plus, Search } from 'lucide-react'
+import { Download, Loader2, Plus, Search } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { errorDeApi } from '../api/openlibrary'
-import { devolverPrestamo, listarPrestamos } from '../api/prestamos'
+import { devolverPrestamo, exportarPrestamos, listarPrestamos } from '../api/prestamos'
 import { ModalConfirmar } from '../components/ModalConfirmar'
 import { ModalPrestamo } from '../components/ModalPrestamo'
 import { TablaPrestamos } from '../components/TablaPrestamos'
@@ -25,6 +25,7 @@ export default function Prestamos() {
   const [datos, setDatos] = useState<PaginaPrestamos>()
   const [porDevolver, setPorDevolver] = useState<Prestamo>()
   const [devolviendo, setDevolviendo] = useState(false)
+  const [exportando, setExportando] = useState(false)
   const [version, setVersion] = useState(0)
 
   const recargar = useCallback(() => setVersion((v) => v + 1), [])
@@ -32,8 +33,12 @@ export default function Prestamos() {
   // Espera a que el usuario deje de escribir antes de buscar
   useEffect(() => {
     const espera = setTimeout(() => {
-      setQ(texto.trim())
-      setPagina(1)
+      const siguiente = texto.trim()
+      setQ((actual) => {
+        if (actual === siguiente) return actual
+        setPagina(1)
+        return siguiente
+      })
     }, 400)
     return () => clearTimeout(espera)
   }, [texto])
@@ -47,6 +52,19 @@ export default function Prestamos() {
       vigente = false
     }
   }, [estado, q, pagina, version, toast])
+
+  async function exportar() {
+    if (exportando) return
+    setExportando(true)
+    try {
+      await exportarPrestamos(estado, q)
+      toast.exito('Exportación CSV lista.')
+    } catch {
+      toast.error('No pudimos exportar los préstamos.')
+    } finally {
+      setExportando(false)
+    }
+  }
 
   async function devolver() {
     if (!porDevolver) return
@@ -69,29 +87,50 @@ export default function Prestamos() {
 
       <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
         <label className="relative min-w-[220px] flex-1">
-            <span className="sr-only">Buscar por alumno o libro</span>
-            <Search
+          <span className="sr-only">Buscar por alumno o libro</span>
+          <Search
             size={18}
             className="absolute top-1/2 left-3 -translate-y-1/2 text-stone-400"
             aria-hidden="true"
-            />
-            <input
+          />
+          <input
             type="search"
             value={texto}
             onChange={(e) => setTexto(e.target.value)}
             maxLength={100}
             placeholder="Buscar por alumno o libro"
             className="w-full rounded-lg border border-stone-300 bg-white py-2.5 pr-3 pl-10 focus:border-emerald-700 focus:ring-3 focus:ring-emerald-700/15 focus:outline-none"
-            />
+          />
         </label>
-        <button
+        <div className="flex shrink-0 gap-2">
+          <button
+            type="button"
+            onClick={exportar}
+            disabled={exportando}
+            aria-busy={exportando}
+            className="flex cursor-pointer items-center gap-2 rounded-lg border border-stone-300 bg-white px-4 py-2.5 text-sm font-semibold hover:bg-stone-50 disabled:cursor-wait disabled:opacity-60"
+          >
+            {exportando ? (
+              <>
+                <Loader2 size={18} className="animate-spin motion-reduce:animate-none" aria-hidden="true" />
+                <span>Exportando…</span>
+              </>
+            ) : (
+              <>
+                <Download size={18} aria-hidden="true" />
+                <span>Exportar CSV</span>
+              </>
+            )}
+          </button>
+          <button
             type="button"
             onClick={() => setCreando(true)}
-            className="flex shrink-0 cursor-pointer items-center gap-2 rounded-lg bg-emerald-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-800"
-        >
+            className="flex cursor-pointer items-center gap-2 rounded-lg bg-emerald-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-800"
+          >
             <Plus size={18} aria-hidden="true" /> Nuevo préstamo
-        </button>
+          </button>
         </div>
+      </div>
 
       <div className="mt-4 flex flex-wrap gap-2">
         {FILTROS.map((f) => (

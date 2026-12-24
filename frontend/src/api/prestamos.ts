@@ -6,6 +6,18 @@ export async function listarPrestamos(estado: EstadoPrestamo | undefined, q: str
   return data
 }
 
+export async function exportarPrestamos(estado: EstadoPrestamo | undefined, q: string) {
+  const { data } = await api.get<Blob>('/prestamos/exportar', {
+    params: { estado, q: q || undefined },
+    responseType: 'blob',
+  })
+  const enlace = document.createElement('a')
+  enlace.href = URL.createObjectURL(data)
+  enlace.download = 'prestamos.csv'
+  enlace.click()
+  URL.revokeObjectURL(enlace.href)
+}
+
 export async function listarAlumnos() {
   const { data } = await api.get<Alumno[]>('/alumnos')
   return data

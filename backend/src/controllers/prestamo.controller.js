@@ -2,10 +2,19 @@ import * as prestamoService from '../services/prestamo.service.js';
 import { filtrosPrestamoSchema } from '../validators/prestamo.validator.js';
 import AppError from '../utils/AppError.js';
 
-export const listar = async (req, res) => {
-  const filtros = filtrosPrestamoSchema.safeParse(req.query);
+const leerFiltros = (query) => {
+  const filtros = filtrosPrestamoSchema.safeParse(query);
   if (!filtros.success) throw new AppError(400, filtros.error.issues[0].message);
-  res.json(await prestamoService.listar(filtros.data));
+  return filtros.data;
+};
+
+export const listar = async (req, res) => {
+  res.json(await prestamoService.listar(leerFiltros(req.query)));
+};
+
+export const exportar = async (req, res) => {
+  const csv = await prestamoService.exportar(leerFiltros(req.query));
+  res.attachment('prestamos.csv').send(csv);
 };
 
 // El alumno sale del token, nunca de la petición: así no puede ver los de otros

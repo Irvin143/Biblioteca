@@ -1,90 +1,69 @@
-import { useEffect, useState, type FormEvent } from 'react'
-import { guardarAlumno } from '../api/alumnos'
+import { Plus, Search } from 'lucide-react'
+import { useEffect, useState } from 'react'
 import { errorDeApi } from '../api/openlibrary'
 import { listarAlumnos } from '../api/prestamos'
+import { ModalAlumno } from '../components/ModalAlumno'
 import { Tabla } from '../components/Tabla'
 import { useToast } from '../context/toast'
 import type { Alumno } from '../types/prestamo'
-
-const CAMPO = 'mt-1 w-full rounded-lg border border-stone-300 bg-white px-3 py-2'
+import { normalizar } from '../utils/texto'
 
 export default function Alumnos() {
   const toast = useToast()
   const [alumnos, setAlumnos] = useState<Alumno[]>()
-  const [editando, setEditando] = useState<Alumno>()
-  const [guardando, setGuardando] = useState(false)
+  const [texto, setTexto] = useState('')
+  // null: modal cerrado, 'nuevo': registrar, un alumno: editar
+  const [modal, setModal] = useState<Alumno | 'nuevo' | null>(null)
   const [version, setVersion] = useState(0)
 
   useEffect(() => {
     listarAlumnos().then(setAlumnos).catch((e) => toast.error(errorDeApi(e)))
   }, [version, toast])
 
-  async function enviar(evento: FormEvent<HTMLFormElement>) {
-    evento.preventDefault()
-    const formulario = evento.currentTarget
-    const datos = new FormData(formulario)
-    setGuardando(true)
-    try {
-      await guardarAlumno(
-        {
-          nombre: String(datos.get('nombre')),
-          email: String(datos.get('email')),
-          password: String(datos.get('password')) || undefined,
-        },
-        editando?.id,
-      )
-      toast.exito(editando ? 'Alumno actualizado.' : 'Alumno registrado.')
-      formulario.reset()
-      setEditando(undefined)
-      setVersion((v) => v + 1)
-    } catch (e) {
-      toast.error(errorDeApi(e))
-    } finally {
-      setGuardando(false)
-    }
-  }
+  // La lista llega completa (sin paginar), por eso se puede filtrar aquí
+  const buscado = normalizar(texto.trim())
+  const filtrados = alumnos?.filter((a) => normalizar(`${a.nombre} ${a.email}`).includes(buscado))
 
   return (
     <>
       <h1 className="font-serif text-3xl font-semibold text-stone-900">Alumnos</h1>
 
-      {/* La key reinicia el formulario al cambiar de alumno */}
-      <form key={editando?.id ?? 'nuevo'} onSubmit={enviar} className="mt-6 grid gap-4 rounded-xl border border-stone-200 bg-white p-4 text-sm text-stone-600 sm:grid-cols-2 xl:grid-cols-4">
-        <label>
-          Nombre
-          <input name="nombre" required maxLength={120} defaultValue={editando?.nombre} className={CAMPO} />
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
+        <label className="relative min-w-[220px] flex-1">
+            <span className="sr-only">Buscar por nombre o correo</span>
+            <Search
+            size={18}
+            className="absolute top-1/2 left-3 -translate-y-1/2 text-stone-400"
+            aria-hidden="true"
+            />
+            <input
+            type="search"
+            value={texto}
+            onChange={(e) => setTexto(e.target.value)}
+            placeholder="Buscar por nombre o correo"
+            className="w-full rounded-lg border border-stone-300 bg-white py-2.5 pr-3 pl-10 focus:border-emerald-700 focus:ring-3 focus:ring-emerald-700/15 focus:outline-none"
+            />
         </label>
-        <label>
-          Correo
-          <input name="email" type="email" required autoComplete="off" defaultValue={editando?.email} className={CAMPO} />
-        </label>
-        <label>
-          {editando ? 'Nueva contraseña (opcional)' : 'Contraseña'}
-          <input name="password" type="password" required={!editando} minLength={8} maxLength={72} autoComplete="new-password" className={CAMPO} />
-        </label>
-        <div className="flex items-end gap-2">
-          <button disabled={guardando} className="flex-1 cursor-pointer rounded-lg bg-emerald-900 py-2.5 font-semibold text-white hover:bg-emerald-800 disabled:cursor-wait disabled:opacity-60">
-            {guardando ? 'Guardando…' : editando ? 'Guardar cambios' : 'Registrar'}
-          </button>
-          {editando && (
-            <button type="button" onClick={() => setEditando(undefined)} className="cursor-pointer rounded-lg border border-stone-300 px-3 py-2.5">
-              Cancelar
-            </button>
-          )}
+        <button
+            type="button"
+            onClick={() => setModal('nuevo')}
+            className="flex shrink-0 cursor-pointer items-center gap-2 rounded-lg bg-emerald-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-800"
+        >
+            <Plus size={18} aria-hidden="true" /> Nuevo alumno
+        </button>
         </div>
-      </form>
 
-      {alumnos ? (
+      {filtrados ? (
         <Tabla
-          filas={alumnos}
-          vacio="No hay alumnos."
+          filas={filtrados}
+          vacio={buscado ? 'No encontramos alumnos con esa búsqueda.' : 'No hay alumnos.'}
           columnas={[
             { titulo: 'Nombre', celda: (a) => a.nombre },
             { titulo: 'Correo', celda: (a) => a.email },
             {
               titulo: 'Acciones',
               celda: (a) => (
-                <button type="button" onClick={() => setEditando(a)} className="cursor-pointer font-medium text-emerald-800 hover:underline">
+                <button type="button" onClick={() => setModal(a)} className="cursor-pointer font-medium text-emerald-800 hover:underline">
                   Editar
                 </button>
               ),
@@ -93,6 +72,14 @@ export default function Alumnos() {
         />
       ) : (
         <p role="status" className="mt-8 text-stone-500">Cargando…</p>
+      )}
+
+      {modal && (
+        <ModalAlumno
+          alumno={modal === 'nuevo' ? undefined : modal}
+          onCerrar={() => setModal(null)}
+          onGuardado={() => setVersion((v) => v + 1)}
+        />
       )}
     </>
   )

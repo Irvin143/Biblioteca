@@ -2,6 +2,7 @@ import { Op } from 'sequelize';
 import sequelize from '../config/database.js';
 import { Ejemplar, Libro, Prestamo, Usuario } from '../models/index.js';
 import AppError from '../utils/AppError.js';
+import { aCsv } from '../utils/csv.js';
 import { fecha } from '../utils/fechas.js';
 
 const POR_PAGINA = 20;
@@ -45,13 +46,17 @@ const coincide = (q) => {
   };
 };
 
-export async function listar({ estado, q, pagina }) {
+// Los mismos filtros se usan en el listado y en la exportación
+const filtrar = ({ estado, q }) => {
   const filtros = [];
   if (estado) filtros.push(condicion[estado]());
   if (q) filtros.push(coincide(q));
+  return { [Op.and]: filtros };
+};
 
+export async function listar({ estado, q, pagina }) {
   const { rows, count } = await Prestamo.findAndCountAll({
-    where: { [Op.and]: filtros },
+    where: filtrar({ estado, q }),
     include: INCLUIR,
     order: [['fechaPrestamo', 'DESC'], ['id', 'DESC']],
     limit: POR_PAGINA,
@@ -59,6 +64,22 @@ export async function listar({ estado, q, pagina }) {
     subQuery: false, // permite filtrar por columnas de las tablas unidas
   });
   return { prestamos: rows.map(presentar), total: count, pagina, paginas: Math.ceil(count / POR_PAGINA) };
+}
+
+// Sin paginar: el archivo lleva todos los préstamos que cumplan el filtro
+export async function exportar(filtros) {
+  const prestamos = await Prestamo.findAll({
+    where: filtrar(filtros),
+    include: INCLUIR,
+    order: [['fechaPrestamo', 'DESC'], ['id', 'DESC']],
+  });
+
+  return aCsv(
+    ['Alumno', 'Libro', 'Fecha de préstamo', 'Fecha límite', 'Fecha de devolución', 'Estado'],
+    prestamos
+      .map(presentar)
+      .map((p) => [p.alumno, p.libro, p.fechaPrestamo, p.fechaLimite, p.fechaDevolucion, p.estado]),
+  );
 }
 
 export async function delAlumno(alumnoId) {
