@@ -1,6 +1,6 @@
 import { BrowserRouter } from 'react-router-dom'
 import { ToastProvider } from './components/ToastProvider'
-import { Rutas } from './routes/Rutas'
+import { Rutas } from './routes/rutas'
 
 export default function App() {
   return (
