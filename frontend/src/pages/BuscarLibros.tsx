@@ -26,21 +26,31 @@ export default function BuscarLibros() {
   }, [q])
 
   const cargando = q.length >= 3 && respuesta?.q !== q
+const faltanCaracteres = q.length > 0 && q.length < 3
 
-  return (
+    return (
     <>
-      <h1 className="font-serif text-3xl font-semibold text-stone-900">Agregar libros</h1>
-      <p className="mt-1 text-stone-500">Busca en Open Library por título, autor o ISBN.</p>
+        <h1 className="font-serif text-3xl font-semibold text-stone-900">Agregar libros</h1>
+        <p className="mt-1 text-stone-500">Busca en Open Library por título, autor o ISBN.</p>
 
-      <input
-        type="search"
-        aria-label="Buscar en Open Library"
-        value={texto}
-        onChange={(e) => setTexto(e.target.value)}
-        maxLength={100}
-        placeholder="Ej. cálculo diferencial o 9780060883287"
-        className="mt-6 w-full max-w-xl rounded-lg border border-stone-300 bg-white px-3.5 py-2.5 focus:border-emerald-700 focus:ring-3 focus:ring-emerald-700/15 focus:outline-none"
-      />
+        <div className="mt-6 max-w-xl">
+        <input
+            type="search"
+            aria-label="Buscar en Open Library"
+            aria-describedby="ayuda-busqueda"
+            value={texto}
+            onChange={(e) => setTexto(e.target.value)}
+            maxLength={100}
+            placeholder="Ej. cálculo diferencial o 9780060883287"
+            className="w-full rounded-lg border border-stone-300 bg-white px-3.5 py-2.5 focus:border-emerald-700 focus:ring-3 focus:ring-emerald-700/15 focus:outline-none"
+        />
+        <p
+            id="ayuda-busqueda"
+            className={`mt-1.5 text-xs ${faltanCaracteres ? 'font-medium text-amber-700' : 'text-stone-500'}`}
+        >
+            Escribe al menos 3 caracteres para buscar.
+        </p>
+        </div>
 
       {cargando ? (
         <EsqueletoResultados />

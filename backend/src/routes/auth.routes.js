@@ -10,7 +10,7 @@ const router = Router();
 // Frena intentos de adivinar contraseñas; los inicios correctos no cuentan
 const limiteLogin = rateLimit({
   windowMs: 15 * 60 * 1000,
-  limit: 5,
+  limit: 10,
   skipSuccessfulRequests: true,
   message: { error: 'Demasiados intentos. Espera unos minutos.' },
 });
