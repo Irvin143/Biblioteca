@@ -4,6 +4,7 @@ import { errorDeApi } from '../api/openlibrary'
 import { misPrestamos } from '../api/prestamos'
 import { TablaPrestamos } from '../components/TablaPrestamos'
 import type { EstadoPrestamo, Prestamo } from '../types/prestamo'
+import { pesos } from '../utils/dinero'
 import { normalizar } from '../utils/texto'
 import { EsqueletoTabla } from '../components/EsqueletoTabla'
 
@@ -30,9 +31,19 @@ export default function MisPrestamos() {
     (p) => (!estado || p.estado === estado) && normalizar(p.libro).includes(buscado),
   )
 
+  const vencidos = prestamos?.filter((p) => p.estado === 'vencido') ?? []
+  const multaPendiente = vencidos.reduce((total, p) => total + p.multa, 0)
+
   return (
     <>
       <h1 className="font-serif text-3xl font-semibold text-stone-900">Mis préstamos</h1>
+
+      {vencidos.length > 0 && (
+        <p role="alert" className="mt-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+          Tienes {vencidos.length === 1 ? '1 préstamo vencido' : `${vencidos.length} préstamos vencidos`}. Multa acumulada:{' '}
+          <strong>{pesos(multaPendiente)}</strong>. {vencidos.length === 1 ? 'Devuélvelo' : 'Devuélvelos'} en la biblioteca.
+        </p>
+      )}
 
       <label className="relative mt-6 block w-full max-w-md">
         <span className="sr-only">Buscar por libro</span>

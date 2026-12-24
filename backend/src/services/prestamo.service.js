@@ -2,8 +2,10 @@ import { Op } from 'sequelize';
 import sequelize from '../config/database.js';
 import { Ejemplar, Libro, Prestamo, Usuario } from '../models/index.js';
 import AppError from '../utils/AppError.js';
+import { contiene } from '../utils/busqueda.js';
 import { aCsv } from '../utils/csv.js';
 import { fecha } from '../utils/fechas.js';
+import { calcularMulta, diasDeRetraso } from '../utils/multas.js';
 
 const POR_PAGINA = 10;
 
@@ -17,16 +19,22 @@ const INCLUIR = [
   },
 ];
 
-const presentar = (p) => ({
-  id: p.id,
-  alumno: p.alumno.nombre,
-  libro: p.ejemplar.libro.titulo,
-  codigo: p.ejemplar.codigoInventario,
-  fechaPrestamo: p.fechaPrestamo,
-  fechaLimite: p.fechaLimite,
-  fechaDevolucion: p.fechaDevolucion,
-  estado: p.estado === 'activo' && p.fechaLimite < fecha() ? 'vencido' : p.estado,
-});
+// El retraso y la multa se calculan al consultar: no se guardan
+const presentar = (p) => {
+  const diasRetraso = diasDeRetraso(p.fechaLimite, p.fechaDevolucion ?? fecha());
+  return {
+    id: p.id,
+    alumno: p.alumno.nombre,
+    libro: p.ejemplar.libro.titulo,
+    codigo: p.ejemplar.codigoInventario,
+    fechaPrestamo: p.fechaPrestamo,
+    fechaLimite: p.fechaLimite,
+    fechaDevolucion: p.fechaDevolucion,
+    estado: p.estado === 'activo' && p.fechaLimite < fecha() ? 'vencido' : p.estado,
+    diasRetraso,
+    multa: calcularMulta(diasRetraso),
+  };
+};
 
 // "activo" = sin devolver y dentro de plazo
 const condicion = {
@@ -36,15 +44,9 @@ const condicion = {
 };
 
 // Busca por nombre del alumno o título del libro
-const coincide = (q) => {
-  const texto = `%${q.replace(/[\\%_]/g, '\\$&')}%`; // % y _ se buscan como texto normal
-  return {
-    [Op.or]: [
-      { '$alumno.nombre$': { [Op.iLike]: texto } },
-      { '$ejemplar.libro.titulo$': { [Op.iLike]: texto } },
-    ],
-  };
-};
+const coincide = (q) => ({
+  [Op.or]: [contiene('alumno.nombre', q), contiene('ejemplar->libro.titulo', q)],
+});
 
 // Los mismos filtros se usan en el listado y en la exportación
 const filtrar = ({ estado, q }) => {
@@ -75,10 +77,12 @@ export async function exportar(filtros) {
   });
 
   return aCsv(
-    ['Alumno', 'Libro', 'Fecha de préstamo', 'Fecha límite', 'Fecha de devolución', 'Estado'],
+    ['Alumno', 'Libro', 'Fecha de préstamo', 'Fecha límite', 'Fecha de devolución', 'Estado', 'Días de retraso', 'Multa'],
     prestamos
       .map(presentar)
-      .map((p) => [p.alumno, p.libro, p.fechaPrestamo, p.fechaLimite, p.fechaDevolucion, p.estado]),
+      .map((p) => [
+        p.alumno, p.libro, p.fechaPrestamo, p.fechaLimite, p.fechaDevolucion, p.estado, p.diasRetraso, p.multa,
+      ]),
   );
 }
 

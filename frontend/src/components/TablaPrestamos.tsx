@@ -1,4 +1,5 @@
 import type { Prestamo } from '../types/prestamo'
+import { dias, pesos } from '../utils/dinero'
 import { Tabla, type Columna } from './Tabla'
 
 const COLORES = {
@@ -37,6 +38,18 @@ export function TablaPrestamos({ prestamos, conAlumno, onDevolver }: Props) {
           {p.estado}
         </span>
       ),
+    },
+    {
+      titulo: 'Retraso y multa',
+      celda: (p) =>
+        p.diasRetraso > 0 ? (
+          <>
+            <span className="font-semibold text-red-700">{pesos(p.multa)}</span>
+            <span className="block text-xs text-stone-500">{dias(p.diasRetraso)}</span>
+          </>
+        ) : (
+          '—'
+        ),
     },
   ]
 

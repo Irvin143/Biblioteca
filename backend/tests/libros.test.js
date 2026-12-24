@@ -64,3 +64,7 @@ describe('catálogo', () => {
     expect(res.status).toBe(400);
   });
 });
+test('busca sin importar acentos ni mayúsculas', async () => {
+  const res = await get('/api/libros?q=PARAMO');
+  expect(res.body.libros.map((l) => l.titulo)).toContain('Pedro Páramo');
+});

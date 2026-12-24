@@ -2,6 +2,7 @@ import { Op } from 'sequelize';
 import sequelize from '../config/database.js';
 import { Categoria, Ejemplar, Libro } from '../models/index.js';
 import AppError from '../utils/AppError.js';
+import { contiene } from '../utils/busqueda.js';
 
 const POR_PAGINA = 10;
 const CATEGORIA = { model: Categoria, as: 'categoria', attributes: ['id', 'nombre'] };
@@ -19,13 +20,7 @@ const conDisponibilidad = (libro) => {
 export async function listar({ q, disponible, categoriaId, pagina }) {
     const condiciones = [];
 
-    if (q) {
-        // Se escapan los comodines para buscar el texto tal cual
-        const patron = `%${q.replace(/[\\%_]/g, '\\$&')}%`;
-        condiciones.push({
-        [Op.or]: [{ titulo: { [Op.iLike]: patron } }, { autores: { [Op.iLike]: patron } }],
-        });
-    }
+    if (q) condiciones.push({ [Op.or]: [contiene('Libro.titulo', q), contiene('Libro.autores', q)] });
 
     if (disponible) {
         const operador = disponible === 'true' ? Op.in : Op.notIn;

@@ -9,6 +9,8 @@ export interface Prestamo {
   fechaLimite: string
   fechaDevolucion: string | null
   estado: EstadoPrestamo
+  diasRetraso: number
+  multa: number
 }
 
 export interface PaginaPrestamos {

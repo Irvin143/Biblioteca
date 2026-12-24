@@ -77,6 +77,9 @@ describe('préstamos', () => {
     expect(porLibro.prestamos.every((p) => p.libro === 'Libro de prueba')).toBe(true);
     expect((await buscar('diego')).prestamos.every((p) => p.alumno === 'Diego Hernández')).toBe(true);
     expect((await buscar('%')).total).toBe(0);
+    // Sin acentos también encuentra
+    expect((await buscar('hernandez')).total).toBeGreaterThan(0);
+    expect((await buscar('paramo')).total).toBeGreaterThan(0);
   });
 
   test('exporta a CSV solo para el bibliotecario', async () => {

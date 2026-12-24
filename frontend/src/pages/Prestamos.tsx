@@ -7,6 +7,7 @@ import { ModalPrestamo } from '../components/ModalPrestamo'
 import { Paginacion } from '../components/Paginacion'
 import { TablaPrestamos } from '../components/TablaPrestamos'
 import { useToast } from '../context/toast'
+import { dias, pesos } from '../utils/dinero'
 import type { EstadoPrestamo, PaginaPrestamos, Prestamo } from '../types/prestamo'
 import { EsqueletoTabla } from '../components/EsqueletoTabla'
 
@@ -165,7 +166,14 @@ useEffect(() => {
       <ModalConfirmar
         abierto={Boolean(porDevolver)}
         titulo="¿Registrar devolución?"
-        mensaje={porDevolver ? `${porDevolver.alumno} devuelve "${porDevolver.libro}".` : ''}
+        mensaje={
+          porDevolver
+            ? `${porDevolver.alumno} devuelve "${porDevolver.libro}".` +
+              (porDevolver.multa > 0
+                ? ` Tiene ${dias(porDevolver.diasRetraso)} de retraso: multa de ${pesos(porDevolver.multa)}.`
+                : '')
+            : ''
+        }
         textoConfirmar={devolviendo ? 'Guardando…' : 'Sí, devolver'}
         ocupado={devolviendo}
         onConfirmar={devolver}
