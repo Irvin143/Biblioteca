@@ -5,7 +5,7 @@ import AppError from '../utils/AppError.js';
 import { aCsv } from '../utils/csv.js';
 import { fecha } from '../utils/fechas.js';
 
-const POR_PAGINA = 20;
+const POR_PAGINA = 10;
 
 const INCLUIR = [
   { model: Usuario, as: 'alumno', attributes: ['id', 'nombre'] },

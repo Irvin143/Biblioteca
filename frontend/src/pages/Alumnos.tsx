@@ -3,16 +3,20 @@ import { useEffect, useState } from 'react'
 import { errorDeApi } from '../api/openlibrary'
 import { listarAlumnos } from '../api/prestamos'
 import { ModalAlumno } from '../components/ModalAlumno'
+import { Paginacion } from '../components/Paginacion'
 import { Tabla } from '../components/Tabla'
 import { useToast } from '../context/toast'
 import type { Alumno } from '../types/prestamo'
 import { normalizar } from '../utils/texto'
 import { EsqueletoTabla } from '../components/EsqueletoTabla'
 
+const POR_PAGINA = 10
+
 export default function Alumnos() {
   const toast = useToast()
   const [alumnos, setAlumnos] = useState<Alumno[]>()
   const [texto, setTexto] = useState('')
+  const [pagina, setPagina] = useState(1)
   // null: modal cerrado, 'nuevo': registrar, un alumno: editar
   const [modal, setModal] = useState<Alumno | 'nuevo' | null>(null)
   const [version, setVersion] = useState(0)
@@ -24,6 +28,8 @@ export default function Alumnos() {
   // La lista llega completa (sin paginar), por eso se puede filtrar aquí
   const buscado = normalizar(texto.trim())
   const filtrados = alumnos?.filter((a) => normalizar(`${a.nombre} ${a.email}`).includes(buscado))
+  const paginas = Math.ceil((filtrados?.length ?? 0) / POR_PAGINA)
+  const actual = Math.min(pagina, Math.max(paginas, 1))
 
   return (
     <>
@@ -40,7 +46,10 @@ export default function Alumnos() {
             <input
             type="search"
             value={texto}
-            onChange={(e) => setTexto(e.target.value)}
+            onChange={(e) => {
+              setTexto(e.target.value)
+              setPagina(1)
+            }}
             placeholder="Buscar por nombre o correo"
             className="w-full rounded-lg border border-stone-300 bg-white py-2.5 pr-3 pl-10 focus:border-emerald-700 focus:ring-3 focus:ring-emerald-700/15 focus:outline-none"
             />
@@ -56,7 +65,7 @@ export default function Alumnos() {
 
       {filtrados ? (
         <Tabla
-          filas={filtrados}
+          filas={filtrados.slice((actual - 1) * POR_PAGINA, actual * POR_PAGINA)}
           vacio={buscado ? 'No encontramos alumnos con esa búsqueda.' : 'No hay alumnos.'}
           columnas={[
             { titulo: 'Nombre', celda: (a) => a.nombre },
@@ -74,6 +83,8 @@ export default function Alumnos() {
       ) : (
         <EsqueletoTabla columnas={6} filas={5} />
       )}
+
+      <Paginacion pagina={actual} paginas={paginas} onCambiar={setPagina} />
 
       {modal && (
         <ModalAlumno

@@ -4,6 +4,7 @@ import { errorDeApi } from '../api/openlibrary'
 import { devolverPrestamo, exportarPrestamos, listarPrestamos } from '../api/prestamos'
 import { ModalConfirmar } from '../components/ModalConfirmar'
 import { ModalPrestamo } from '../components/ModalPrestamo'
+import { Paginacion } from '../components/Paginacion'
 import { TablaPrestamos } from '../components/TablaPrestamos'
 import { useToast } from '../context/toast'
 import type { EstadoPrestamo, PaginaPrestamos, Prestamo } from '../types/prestamo'
@@ -40,7 +41,12 @@ useEffect(() => {
   useEffect(() => {
     let vigente = true
     listarPrestamos(estado, q, pagina)
-      .then((d) => vigente && setDatos(d))
+      .then((d) => {
+        if (!vigente) return
+        setDatos(d)
+        // Si la página quedó vacía (p. ej. tras una devolución), vuelve a la última
+        if (d.paginas > 0 && pagina > d.paginas) setPagina(d.paginas)
+      })
       .catch((e) => vigente && toast.error(errorDeApi(e)))
     return () => {
       vigente = false
@@ -152,13 +158,7 @@ useEffect(() => {
         <EsqueletoTabla columnas={6} filas={5} />
         )}
 
-      {datos && datos.paginas > 1 && (
-        <nav aria-label="Páginas" className="mt-6 flex items-center justify-center gap-4 text-sm">
-          <button type="button" disabled={pagina === 1} onClick={() => setPagina((p) => p - 1)} className="cursor-pointer disabled:opacity-40">Anterior</button>
-          <span>{pagina} de {datos.paginas}</span>
-          <button type="button" disabled={pagina >= datos.paginas} onClick={() => setPagina((p) => p + 1)} className="cursor-pointer disabled:opacity-40">Siguiente</button>
-        </nav>
-      )}
+      {datos && <Paginacion pagina={pagina} paginas={datos.paginas} onCambiar={setPagina} />}
 
       {creando && <ModalPrestamo onCerrar={() => setCreando(false)} onCreado={recargar} />}
 

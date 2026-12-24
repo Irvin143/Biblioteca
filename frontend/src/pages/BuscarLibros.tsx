@@ -1,11 +1,15 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { buscarEnOpenLibrary, errorDeApi, registrarLibro, type Resultado } from '../api/openlibrary'
+import { Paginacion } from '../components/Paginacion'
 import { useToast } from '../context/toast'
 import { urlPortada } from '../utils/portada'
+
+const POR_PAGINA = 10
 
 export default function BuscarLibros() {
   const [texto, setTexto] = useState('')
   const [respuesta, setRespuesta] = useState<{ q: string; libros?: Resultado[]; error?: string }>()
+  const [pagina, setPagina] = useState(1)
   const q = texto.trim()
 
   // Autocompletado: busca cuando se deja de escribir
@@ -26,7 +30,14 @@ export default function BuscarLibros() {
   }, [q])
 
   const cargando = q.length >= 3 && respuesta?.q !== q
-const faltanCaracteres = q.length > 0 && q.length < 3
+  const faltanCaracteres = q.length > 0 && q.length < 3
+  const libros = respuesta?.libros ?? []
+
+  // Se guarda en la lista para que no se pierda al cambiar de página
+  const marcarRegistrado = (olid: string) =>
+    setRespuesta(
+      (r) => r && { ...r, libros: r.libros?.map((l) => (l.olid === olid ? { ...l, registrado: true } : l)) },
+    )
 
     return (
     <>
@@ -39,7 +50,10 @@ const faltanCaracteres = q.length > 0 && q.length < 3
             aria-label="Buscar en Open Library"
             aria-describedby="ayuda-busqueda"
             value={texto}
-            onChange={(e) => setTexto(e.target.value)}
+            onChange={(e) => {
+              setTexto(e.target.value)
+              setPagina(1)
+            }}
             maxLength={100}
             placeholder="Ej. cálculo diferencial o 9780060883287"
             className="w-full rounded-lg border border-stone-300 bg-white px-3.5 py-2.5 focus:border-emerald-700 focus:ring-3 focus:ring-emerald-700/15 focus:outline-none"
@@ -59,11 +73,14 @@ const faltanCaracteres = q.length > 0 && q.length < 3
       ) : respuesta?.libros?.length === 0 ? (
         <p className="mt-8 text-stone-500">Sin resultados.</p>
       ) : (
-        <ul className="mt-8 max-w-3xl space-y-3">
-          {respuesta?.libros?.map((libro) => (
-            <Fila key={`${libro.olid}-${libro.registrado}`} libro={libro} />
-          ))}
-        </ul>
+        <div className="max-w-3xl">
+          <ul className="mt-8 space-y-3">
+            {libros.slice((pagina - 1) * POR_PAGINA, pagina * POR_PAGINA).map((libro) => (
+              <Fila key={libro.olid} libro={libro} onRegistrado={marcarRegistrado} />
+            ))}
+          </ul>
+          <Paginacion pagina={pagina} paginas={Math.ceil(libros.length / POR_PAGINA)} onCambiar={setPagina} />
+        </div>
       )}
     </>
   )
@@ -96,10 +113,9 @@ function EsqueletoResultados({ filas = 4 }: { filas?: number }) {
   )
 }
 
-function Fila({ libro }: { libro: Resultado }) {
+function Fila({ libro, onRegistrado }: { libro: Resultado; onRegistrado: (olid: string) => void }) {
   const toast = useToast()
   const [guardando, setGuardando] = useState(false)
-  const [registrado, setRegistrado] = useState(libro.registrado)
 
   async function agregar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault()
@@ -107,7 +123,7 @@ function Fila({ libro }: { libro: Resultado }) {
     setGuardando(true)
     try {
       await registrarLibro(libro, copias)
-      setRegistrado(true)
+      onRegistrado(libro.olid)
       toast.exito('Libro agregado al catálogo.')
     } catch (e) {
       toast.error(errorDeApi(e))
@@ -137,7 +153,7 @@ function Fila({ libro }: { libro: Resultado }) {
         </p>
       </div>
 
-      {registrado ? (
+      {libro.registrado ? (
         <span className="text-sm font-medium text-emerald-800">Ya está en el catálogo</span>
       ) : (
         <form onSubmit={agregar} className="flex items-center gap-2 text-sm">

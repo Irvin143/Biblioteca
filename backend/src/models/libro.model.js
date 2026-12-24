@@ -10,6 +10,7 @@ const Libro = sequelize.define(
     anioPublicacion: { type: DataTypes.SMALLINT },
     portadaUrl: { type: DataTypes.STRING },
     isbn: { type: DataTypes.STRING },
+    categoriaId: { type: DataTypes.INTEGER },
   },
   { tableName: 'libros', underscored: true, updatedAt: false },
 );

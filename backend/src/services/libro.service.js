@@ -1,9 +1,10 @@
 import { Op } from 'sequelize';
 import sequelize from '../config/database.js';
-import { Ejemplar, Libro } from '../models/index.js';
+import { Categoria, Ejemplar, Libro } from '../models/index.js';
 import AppError from '../utils/AppError.js';
 
-const POR_PAGINA = 12;
+const POR_PAGINA = 10;
+const CATEGORIA = { model: Categoria, as: 'categoria', attributes: ['id', 'nombre'] };
 
 // Los ejemplares dados de baja no cuentan en el total
 const conDisponibilidad = (libro) => {
@@ -15,7 +16,7 @@ const conDisponibilidad = (libro) => {
   };
 };
 
-export async function listar({ q, disponible, pagina }) {
+export async function listar({ q, disponible, categoriaId, pagina }) {
     const condiciones = [];
 
     if (q) {
@@ -32,9 +33,11 @@ export async function listar({ q, disponible, pagina }) {
         condiciones.push({ id: { [operador]: conCopias } });
     }
 
+    if (categoriaId) condiciones.push({ categoriaId });
+
     const { rows, count } = await Libro.findAndCountAll({
         where: { [Op.and]: condiciones },
-        include: { model: Ejemplar, as: 'ejemplares', attributes: ['estado'] },
+        include: [{ model: Ejemplar, as: 'ejemplares', attributes: ['estado'] }, CATEGORIA],
         distinct: true,
         order: [['titulo', 'ASC']],
         limit: POR_PAGINA,
@@ -52,7 +55,7 @@ export async function listar({ q, disponible, pagina }) {
 async function buscar(id) {
     const libro = /^\d{1,9}$/.test(id)
         ? await Libro.findByPk(id, {
-            include: { model: Ejemplar, as: 'ejemplares' },
+            include: [{ model: Ejemplar, as: 'ejemplares' }, CATEGORIA],
             order: [[{ model: Ejemplar, as: 'ejemplares' }, 'id', 'ASC']],
         })
         : null;
@@ -91,6 +94,9 @@ export async function registrar({ coverId, copias, ...datos }) {
 
 export async function actualizar(id, datos) {
     const libro = await buscar(id);
+    if (datos.categoriaId && !(await Categoria.findByPk(datos.categoriaId))) {
+        throw new AppError(400, 'Esa categoría no existe');
+    }
     await libro.update(datos);
     return obtener(id);
 }

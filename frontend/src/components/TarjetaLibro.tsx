@@ -17,6 +17,11 @@ export function TarjetaLibro({ libro, onEditar }: Props) {
       <Portada titulo={libro.titulo} url={libro.portadaUrl} />
 
       <div className="flex flex-1 flex-col p-3">
+        {libro.categoria && (
+          <p className="mb-1 truncate text-[11px] font-semibold tracking-wide text-emerald-800 uppercase">
+            {libro.categoria.nombre}
+          </p>
+        )}
         <h2 className="line-clamp-2 text-sm font-semibold text-stone-900">{libro.titulo}</h2>
         <p className="mt-0.5 line-clamp-1 text-xs text-stone-500">
           {libro.autores}

@@ -1,9 +1,10 @@
 import { Plus } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
+import { listarCategorias } from '../api/categorias'
 import { actualizarLibro, agregarEjemplar, cambiarEstadoEjemplar, obtenerLibro } from '../api/libros'
 import { errorDeApi } from '../api/openlibrary'
 import { useToast } from '../context/toast'
-import type { Ejemplar, LibroDetallado } from '../types/libro'
+import type { Categoria, Ejemplar, LibroDetallado } from '../types/libro'
 import { Modal } from './Modal'
 import { ModalConfirmar } from './ModalConfirmar'
 
@@ -25,6 +26,7 @@ export function ModalEditar({ id, onCerrar }: Props) {
   const toast = useToast()
   const huboCambios = useRef(false)
   const [libro, setLibro] = useState<LibroDetallado>()
+  const [categorias, setCategorias] = useState<Categoria[]>()
   const [error, setError] = useState('')
   const [ocupado, setOcupado] = useState(false)
   const [porBaja, setPorBaja] = useState<Ejemplar>()
@@ -37,6 +39,10 @@ export function ModalEditar({ id, onCerrar }: Props) {
   useEffect(() => {
     cargar()
   }, [cargar])
+
+  useEffect(() => {
+    listarCategorias().then(setCategorias).catch((e) => setError(errorDeApi(e)))
+  }, [])
 
   async function ejecutar(accion: () => Promise<void>, mensaje: string) {
     setOcupado(true)
@@ -65,6 +71,7 @@ export function ModalEditar({ id, onCerrar }: Props) {
           autores: texto('autores'),
           anioPublicacion: texto('anio') ? Number(texto('anio')) : null,
           isbn: texto('isbn').replace(/[-\s]/g, '').toUpperCase() || null,
+          categoriaId: Number(texto('categoria')) || null,
         }),
       'Libro actualizado.',
     )
@@ -79,7 +86,7 @@ export function ModalEditar({ id, onCerrar }: Props) {
 
         {error ? (
           <p role="alert" className="p-6 text-red-700">{error}</p>
-        ) : !libro ? (
+        ) : !libro || !categorias ? (
           <p role="status" className="p-6 text-stone-500">Cargando…</p>
         ) : (
           <>
@@ -99,6 +106,15 @@ export function ModalEditar({ id, onCerrar }: Props) {
               <label>
                 ISBN
                 <input name="isbn" maxLength={17} defaultValue={libro.isbn ?? ''} className={CAMPO} />
+              </label>
+              <label className="sm:col-span-2">
+                Categoría
+                <select name="categoria" defaultValue={libro.categoria?.id ?? ''} className={`${CAMPO} bg-white`}>
+                  <option value="">Sin categoría</option>
+                  {categorias.map((c) => (
+                    <option key={c.id} value={c.id}>{c.nombre}</option>
+                  ))}
+                </select>
               </label>
               <button disabled={ocupado} className="cursor-pointer rounded-lg bg-emerald-900 px-5 py-2.5 font-semibold text-white hover:bg-emerald-800 disabled:cursor-wait disabled:opacity-60 sm:col-span-2 sm:justify-self-end">
                 Guardar cambios

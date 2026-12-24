@@ -14,6 +14,7 @@ const MENU: Record<Rol, { ruta: string; nombre: string }[]> = {
     { ruta: '/catalogo', nombre: 'Catálogo' },
     { ruta: '/buscar', nombre: 'Agregar libros' },
     { ruta: '/alumnos', nombre: 'Alumnos' },
+    { ruta: '/categorias', nombre: 'Categorías' },
   ],
   alumno: [
     { ruta: '/catalogo', nombre: 'Catálogo' },

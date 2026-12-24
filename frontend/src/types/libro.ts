@@ -1,4 +1,11 @@
+export interface Categoria {
+  id: number
+  nombre: string
+  libros: number
+}
+
 export interface Libro {
+  categoria: Pick<Categoria, 'id' | 'nombre'> | null
   id: number
   titulo: string
   autores: string
@@ -18,6 +25,7 @@ export interface PaginaLibros {
 export interface FiltrosLibros {
   q?: string
   disponible?: boolean
+  categoriaId?: number
   pagina: number
 }
 
@@ -32,4 +40,4 @@ export interface LibroDetallado extends Libro {
   ejemplares: Ejemplar[]
 }
 
-export type DatosLibro = Pick<LibroDetallado, 'titulo' | 'autores' | 'anioPublicacion' | 'isbn'>
+export type DatosLibro = Pick<LibroDetallado, 'titulo' | 'autores' | 'anioPublicacion' | 'isbn'> & { categoriaId?: number | null }

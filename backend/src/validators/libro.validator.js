@@ -3,6 +3,7 @@ import { z } from 'zod';
 export const filtrosSchema = z.object({
   q: z.string().trim().max(100).optional(),
   disponible: z.enum(['true', 'false']).optional(),
+  categoriaId: z.coerce.number('Categoría no válida').int().positive().optional(),
   pagina: z.coerce.number('Página no válida').int().min(1).default(1),
 });
 
@@ -14,6 +15,7 @@ export const libroSchema = z.object({
     .string()
     .regex(/^(\d{9}[\dX]|\d{13})$/, 'El ISBN debe tener 10 o 13 caracteres')
     .nullable(),
+  categoriaId: z.number('Categoría no válida').int().positive().nullable().optional(),
 });
 
 // "prestado" no se puede asignar a mano: solo lo cambian los préstamos

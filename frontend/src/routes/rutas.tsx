@@ -4,6 +4,7 @@ import { Layout } from '../layouts/Layout'
 import Alumnos from '../pages/Alumnos'
 import BuscarLibros from '../pages/BuscarLibros'
 import Catalogo from '../pages/Catalogo'
+import Categorias from '../pages/Categorias'
 import Login from '../pages/Login'
 import MisPrestamos from '../pages/MisPrestamos'
 import Prestamos from '../pages/Prestamos'
@@ -35,6 +36,7 @@ export function Rutas() {
             <Route path="/prestamos" element={<Prestamos />} />
             <Route path="/buscar" element={<BuscarLibros />} />
             <Route path="/alumnos" element={<Alumnos />} />
+            <Route path="/categorias" element={<Categorias />} />
           </Route>
         </Route>
       </Route>

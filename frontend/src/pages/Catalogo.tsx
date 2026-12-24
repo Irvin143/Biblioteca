@@ -1,9 +1,11 @@
 import { Search } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { listarCategorias } from '../api/categorias'
 import { listarLibros } from '../api/libros'
 import { ModalEditar } from '../components/ModalEditar'
+import { Paginacion } from '../components/Paginacion'
 import { TarjetaLibro } from '../components/TarjetaLibro'
-import type { PaginaLibros } from '../types/libro'
+import type { Categoria, PaginaLibros } from '../types/libro'
 import { EsqueletoCatalogo } from '../components/EsqueletoTarjetaLibro'
 
 export default function Catalogo() {
@@ -11,6 +13,8 @@ export default function Catalogo() {
   const [q, setQ] = useState('')
   const [soloDisponibles, setSoloDisponibles] = useState(false)
   const [pagina, setPagina] = useState(1)
+  const [categorias, setCategorias] = useState<Categoria[]>([])
+  const [categoriaId, setCategoriaId] = useState<number>()
   const [intento, setIntento] = useState(0)
   const [editando, setEditando] = useState<number>()
   const [respuesta, setRespuesta] = useState<{ clave: string; datos?: PaginaLibros }>()
@@ -24,18 +28,23 @@ export default function Catalogo() {
     return () => clearTimeout(espera)
   }, [texto])
 
-  const clave = JSON.stringify([q, soloDisponibles, pagina, intento])
+  // Si fallan, el catálogo sigue funcionando sin ese filtro
+  useEffect(() => {
+    listarCategorias().then(setCategorias).catch(() => {})
+  }, [])
+
+  const clave = JSON.stringify([q, soloDisponibles, categoriaId, pagina, intento])
 
   useEffect(() => {
     // Cancela la petición anterior para que no llegue una respuesta vieja
     const control = new AbortController()
-    listarLibros({ q: q || undefined, disponible: soloDisponibles || undefined, pagina }, control.signal)
+    listarLibros({ q: q || undefined, disponible: soloDisponibles || undefined, categoriaId, pagina }, control.signal)
       .then((datos) => setRespuesta({ clave, datos }))
       .catch(() => {
         if (!control.signal.aborted) setRespuesta({ clave })
       })
     return () => control.abort()
-  }, [q, soloDisponibles, pagina, clave])
+  }, [q, soloDisponibles, categoriaId, pagina, clave])
 
   const cargando = respuesta?.clave !== clave
   const datos = respuesta?.datos
@@ -57,6 +66,20 @@ export default function Catalogo() {
             className="w-full rounded-lg border border-stone-300 bg-white py-2.5 pr-3 pl-10 focus:border-emerald-700 focus:ring-3 focus:ring-emerald-700/15 focus:outline-none"
           />
         </label>
+        <select
+          aria-label="Filtrar por categoría"
+          value={categoriaId ?? ''}
+          onChange={(e) => {
+            setCategoriaId(Number(e.target.value) || undefined)
+            setPagina(1)
+          }}
+          className="rounded-lg border border-stone-300 bg-white px-3 py-2.5 text-sm"
+        >
+          <option value="">Todas las categorías</option>
+          {categorias.map((c) => (
+            <option key={c.id} value={c.id}>{c.nombre}</option>
+          ))}
+        </select>
         <label className="flex items-center gap-2 text-sm text-stone-600">
           <input
             type="checkbox"
@@ -81,7 +104,7 @@ export default function Catalogo() {
           </button>
         </div>
       ) : datos.libros.length === 0 ? (
-        <p className="mt-10 text-stone-500">No encontramos libros con esa búsqueda.</p>
+        <p className="mt-10 text-stone-500">No encontramos libros con esos filtros.</p>
       ) : (
         <>
           <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-5">
@@ -94,29 +117,7 @@ export default function Catalogo() {
             ))}
           </div>
 
-          {datos.paginas > 1 && (
-            <nav aria-label="Páginas" className="mt-8 flex items-center justify-center gap-4 text-sm">
-              <button
-                type="button"
-                disabled={pagina === 1}
-                onClick={() => setPagina((p) => p - 1)}
-                className="cursor-pointer rounded-lg border border-stone-300 px-4 py-2 disabled:cursor-default disabled:opacity-40"
-              >
-                Anterior
-              </button>
-              <span className="text-stone-600">
-                {pagina} de {datos.paginas}
-              </span>
-              <button
-                type="button"
-                disabled={pagina >= datos.paginas}
-                onClick={() => setPagina((p) => p + 1)}
-                className="cursor-pointer rounded-lg border border-stone-300 px-4 py-2 disabled:cursor-default disabled:opacity-40"
-              >
-                Siguiente
-              </button>
-            </nav>
-          )}
+          <Paginacion pagina={pagina} paginas={datos.paginas} onCambiar={setPagina} />
         </>
       )}
 
