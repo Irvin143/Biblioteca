@@ -49,55 +49,55 @@ const normalizar = (doc, isbnBuscado) => ({
 });
 
 async function consultar(q) {
-  const posibleIsbn = q.replace(/[-\s]/g, '').toUpperCase();
-  const isbn = /^(\d{9}[\dX]|\d{13})$/.test(posibleIsbn) ? posibleIsbn : null;
-  const clave = isbn ? `isbn:${isbn}` : `q:${q.toLowerCase()}`;
+    const posibleIsbn = q.replace(/[-\s]/g, '').toUpperCase();
+    const isbn = /^(\d{9}[\dX]|\d{13})$/.test(posibleIsbn) ? posibleIsbn : null;
+    const clave = isbn ? `isbn:${isbn}` : `q:${q.toLowerCase()}`;
 
-  const guardada = await Busqueda.findByPk(clave);
-  if (guardada && Date.now() - guardada.guardadoEn < VIGENCIA_CACHE) return guardada.resultados;
+    const guardada = await Busqueda.findByPk(clave);
+    if (guardada && Date.now() - guardada.guardadoEn < VIGENCIA_CACHE) return guardada.resultados;
 
-  try {
-    const { data } = await pedir(`${BASE}/search.json`, {
-      params: {
-        ...(isbn ? { isbn } : { q }),
-        fields: 'key,title,author_name,first_publish_year,cover_i,isbn',
-        limit: 20,
-      },
-    });
-    const resultados = data.docs.filter((d) => d.key && d.title).map((d) => normalizar(d, isbn));
-    await Busqueda.upsert({ clave, resultados, guardadoEn: new Date() });
-    return resultados;
-  } catch (error) {
-    console.error('Open Library:', error.message);
-    if (guardada) return guardada.resultados;
-    throw new AppError(503, 'Open Library no responde. Inténtalo más tarde.');
-  }
+    try {
+        const { data } = await pedir(`${BASE}/search.json`, {
+        params: {
+            ...(isbn ? { isbn } : { q }),
+            fields: 'key,title,author_name,first_publish_year,cover_i,isbn',
+            limit: 20,
+        },
+        });
+        const resultados = data.docs.filter((d) => d.key && d.title).map((d) => normalizar(d, isbn));
+        await Busqueda.upsert({ clave, resultados, guardadoEn: new Date() });
+        return resultados;
+    } catch (error) {
+        console.error('Open Library:', error.message);
+        if (guardada) return guardada.resultados;
+        throw new AppError(503, 'Open Library no responde. Inténtalo más tarde.');
+    }
 }
 
 export async function buscar(q) {
-  const resultados = await consultar(q);
-  const registrados = await Libro.findAll({
-    where: { olid: resultados.map((r) => r.olid) },
-    attributes: ['olid'],
-  });
-  const olids = new Set(registrados.map((l) => l.olid));
-  return resultados.map((r) => ({ ...r, registrado: olids.has(r.olid) }));
+    const resultados = await consultar(q);
+    const registrados = await Libro.findAll({
+        where: { olid: resultados.map((r) => r.olid) },
+        attributes: ['olid'],
+    });
+    const olids = new Set(registrados.map((l) => l.olid));
+    return resultados.map((r) => ({ ...r, registrado: olids.has(r.olid) }));
 }
 
 export async function obtenerPortada(coverId) {
-  const guardada = await Portada.findByPk(coverId);
-  if (guardada) return guardada.imagen;
+    const guardada = await Portada.findByPk(coverId);
+    if (guardada) return guardada.imagen;
 
-  try {
-    const { data } = await pedir(`${PORTADAS}/b/id/${coverId}-M.jpg`, {
-      params: { default: false }, // sin portada responde 404
-      responseType: 'arraybuffer',
-      maxContentLength: 2 * 1024 * 1024,
-    }, 2);
-    const imagen = Buffer.from(data);
-    await Portada.upsert({ coverId, imagen });
-    return imagen;
-  } catch {
-    throw new AppError(404, 'Portada no disponible');
-  }
+    try {
+        const { data } = await pedir(`${PORTADAS}/b/id/${coverId}-M.jpg`, {
+        params: { default: false }, // sin portada responde 404
+        responseType: 'arraybuffer',
+        maxContentLength: 2 * 1024 * 1024,
+        }, 2);
+        const imagen = Buffer.from(data);
+        await Portada.upsert({ coverId, imagen });
+        return imagen;
+    } catch {
+        throw new AppError(404, 'Portada no disponible');
+    }
 }

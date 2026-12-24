@@ -1,8 +1,9 @@
+import { Plus, Search } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { errorDeApi } from '../api/openlibrary'
 import { devolverPrestamo, listarPrestamos } from '../api/prestamos'
-import { FormPrestamo } from '../components/FormPrestamo'
 import { ModalConfirmar } from '../components/ModalConfirmar'
+import { ModalPrestamo } from '../components/ModalPrestamo'
 import { TablaPrestamos } from '../components/TablaPrestamos'
 import { useToast } from '../context/toast'
 import type { EstadoPrestamo, PaginaPrestamos, Prestamo } from '../types/prestamo'
@@ -17,7 +18,10 @@ const FILTROS: { valor?: EstadoPrestamo; nombre: string }[] = [
 export default function Prestamos() {
   const toast = useToast()
   const [estado, setEstado] = useState<EstadoPrestamo>()
+  const [texto, setTexto] = useState('')
+  const [q, setQ] = useState('')
   const [pagina, setPagina] = useState(1)
+  const [creando, setCreando] = useState(false)
   const [datos, setDatos] = useState<PaginaPrestamos>()
   const [porDevolver, setPorDevolver] = useState<Prestamo>()
   const [devolviendo, setDevolviendo] = useState(false)
@@ -25,15 +29,24 @@ export default function Prestamos() {
 
   const recargar = useCallback(() => setVersion((v) => v + 1), [])
 
+  // Espera a que el usuario deje de escribir antes de buscar
+  useEffect(() => {
+    const espera = setTimeout(() => {
+      setQ(texto.trim())
+      setPagina(1)
+    }, 400)
+    return () => clearTimeout(espera)
+  }, [texto])
+
   useEffect(() => {
     let vigente = true
-    listarPrestamos(estado, pagina)
+    listarPrestamos(estado, q, pagina)
       .then((d) => vigente && setDatos(d))
       .catch((e) => vigente && toast.error(errorDeApi(e)))
     return () => {
       vigente = false
     }
-  }, [estado, pagina, version, toast])
+  }, [estado, q, pagina, version, toast])
 
   async function devolver() {
     if (!porDevolver) return
@@ -53,9 +66,34 @@ export default function Prestamos() {
   return (
     <>
       <h1 className="font-serif text-3xl font-semibold text-stone-900">Préstamos</h1>
-      <FormPrestamo onCreado={recargar} />
 
-      <div className="mt-8 flex flex-wrap gap-2">
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
+        <label className="relative min-w-[220px] flex-1">
+            <span className="sr-only">Buscar por alumno o libro</span>
+            <Search
+            size={18}
+            className="absolute top-1/2 left-3 -translate-y-1/2 text-stone-400"
+            aria-hidden="true"
+            />
+            <input
+            type="search"
+            value={texto}
+            onChange={(e) => setTexto(e.target.value)}
+            maxLength={100}
+            placeholder="Buscar por alumno o libro"
+            className="w-full rounded-lg border border-stone-300 bg-white py-2.5 pr-3 pl-10 focus:border-emerald-700 focus:ring-3 focus:ring-emerald-700/15 focus:outline-none"
+            />
+        </label>
+        <button
+            type="button"
+            onClick={() => setCreando(true)}
+            className="flex shrink-0 cursor-pointer items-center gap-2 rounded-lg bg-emerald-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-800"
+        >
+            <Plus size={18} aria-hidden="true" /> Nuevo préstamo
+        </button>
+        </div>
+
+      <div className="mt-4 flex flex-wrap gap-2">
         {FILTROS.map((f) => (
           <button
             key={f.nombre}
@@ -85,6 +123,8 @@ export default function Prestamos() {
           <button type="button" disabled={pagina >= datos.paginas} onClick={() => setPagina((p) => p + 1)} className="cursor-pointer disabled:opacity-40">Siguiente</button>
         </nav>
       )}
+
+      {creando && <ModalPrestamo onCerrar={() => setCreando(false)} onCreado={recargar} />}
 
       <ModalConfirmar
         abierto={Boolean(porDevolver)}

@@ -1,6 +1,7 @@
 import { Search } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { listarLibros } from '../api/libros'
+import { ModalEditar } from '../components/ModalEditar'
 import { TarjetaLibro } from '../components/TarjetaLibro'
 import type { PaginaLibros } from '../types/libro'
 
@@ -10,6 +11,7 @@ export default function Catalogo() {
   const [soloDisponibles, setSoloDisponibles] = useState(false)
   const [pagina, setPagina] = useState(1)
   const [intento, setIntento] = useState(0)
+  const [editando, setEditando] = useState<number>()
   const [respuesta, setRespuesta] = useState<{ clave: string; datos?: PaginaLibros }>()
 
   // Espera a que el usuario deje de escribir antes de buscar
@@ -83,7 +85,11 @@ export default function Catalogo() {
         <>
           <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-5">
             {datos.libros.map((libro) => (
-              <TarjetaLibro key={libro.id} libro={libro} />
+              <TarjetaLibro
+                key={libro.id}
+                libro={libro}
+                onEditar={() => setEditando(libro.id)}
+              />
             ))}
           </div>
 
@@ -111,6 +117,16 @@ export default function Catalogo() {
             </nav>
           )}
         </>
+      )}
+
+      {editando && (
+        <ModalEditar
+          id={editando}
+          onCerrar={(huboCambios) => {
+            setEditando(undefined)
+            if (huboCambios) setIntento((n) => n + 1)
+          }}
+        />
       )}
     </>
   )

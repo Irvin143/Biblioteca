@@ -34,13 +34,29 @@ const condicion = {
   devuelto: () => ({ estado: 'devuelto' }),
 };
 
-export async function listar({ estado, pagina }) {
+// Busca por nombre del alumno o título del libro
+const coincide = (q) => {
+  const texto = `%${q.replace(/[\\%_]/g, '\\$&')}%`; // % y _ se buscan como texto normal
+  return {
+    [Op.or]: [
+      { '$alumno.nombre$': { [Op.iLike]: texto } },
+      { '$ejemplar.libro.titulo$': { [Op.iLike]: texto } },
+    ],
+  };
+};
+
+export async function listar({ estado, q, pagina }) {
+  const filtros = [];
+  if (estado) filtros.push(condicion[estado]());
+  if (q) filtros.push(coincide(q));
+
   const { rows, count } = await Prestamo.findAndCountAll({
-    where: estado ? condicion[estado]() : {},
+    where: { [Op.and]: filtros },
     include: INCLUIR,
     order: [['fechaPrestamo', 'DESC'], ['id', 'DESC']],
     limit: POR_PAGINA,
     offset: (pagina - 1) * POR_PAGINA,
+    subQuery: false, // permite filtrar por columnas de las tablas unidas
   });
   return { prestamos: rows.map(presentar), total: count, pagina, paginas: Math.ceil(count / POR_PAGINA) };
 }
@@ -53,9 +69,6 @@ export async function delAlumno(alumnoId) {
   });
   return prestamos.map(presentar);
 }
-
-export const listarAlumnos = () =>
-  Usuario.findAll({ where: { rol: 'alumno' }, attributes: ['id', 'nombre'], order: [['nombre', 'ASC']] });
 
 export async function prestar({ libroId, alumnoId, fechaLimite }) {
   const id = await sequelize.transaction(async (transaction) => {

@@ -20,3 +20,16 @@ export interface FiltrosLibros {
   disponible?: boolean
   pagina: number
 }
+
+export interface Ejemplar {
+  id: number
+  codigoInventario: string
+  estado: 'disponible' | 'prestado' | 'baja'
+}
+
+export interface LibroDetallado extends Libro {
+  isbn: string | null
+  ejemplares: Ejemplar[]
+}
+
+export type DatosLibro = Pick<LibroDetallado, 'titulo' | 'autores' | 'anioPublicacion' | 'isbn'>

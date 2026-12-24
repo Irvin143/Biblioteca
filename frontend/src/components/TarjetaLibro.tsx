@@ -1,28 +1,20 @@
-import { BookOpen } from 'lucide-react'
-import { useState } from 'react'
+import { Pencil } from 'lucide-react'
+import { getAuth } from '../context/sesion'
 import type { Libro } from '../types/libro'
-import { urlPortada } from '../utils/portada'
+import { Portada } from './Portada'
 
-export function TarjetaLibro({ libro }: { libro: Libro }) {
-  const [sinImagen, setSinImagen] = useState(false)
+interface Props {
+  libro: Libro
+  onEditar: () => void
+}
+
+export function TarjetaLibro({ libro, onEditar }: Props) {
   const disponible = libro.disponibles > 0
+  const esBibliotecario = getAuth()?.usuario.rol === 'bibliotecario'
 
   return (
-    <article className="flex flex-col overflow-hidden rounded-xl border border-stone-200 bg-white shadow-sm">
-      {libro.portadaUrl && !sinImagen ? (
-        <img
-          src={urlPortada(libro.portadaUrl)}
-          alt={`Portada de ${libro.titulo}`}
-          loading="lazy"
-          onError={() => setSinImagen(true)}
-          className="aspect-[2/3] w-full object-cover"
-        />
-      ) : (
-        <div className="grid aspect-[2/3] place-content-center justify-items-center gap-3 bg-emerald-900 p-4 text-center text-amber-50">
-          <BookOpen size={32} aria-hidden="true" />
-          <span className="line-clamp-3 font-serif text-lg">{libro.titulo}</span>
-        </div>
-      )}
+    <article className="flex flex-col overflow-hidden rounded-xl border border-stone-200 bg-white shadow-sm transition hover:shadow-md">
+      <Portada titulo={libro.titulo} url={libro.portadaUrl} />
 
       <div className="flex flex-1 flex-col p-3">
         <h2 className="line-clamp-2 text-sm font-semibold text-stone-900">{libro.titulo}</h2>
@@ -30,13 +22,21 @@ export function TarjetaLibro({ libro }: { libro: Libro }) {
           {libro.autores}
           {libro.anioPublicacion && ` · ${libro.anioPublicacion}`}
         </p>
-        <p
-          className={`mt-3 w-fit rounded-full px-2.5 py-1 text-xs font-medium ${
-            disponible ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-700'
-          }`}
-        >
+        <p className={`mt-3 w-fit rounded-full px-2.5 py-1 text-xs font-medium ${disponible ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-700'}`}>
           {disponible ? `${libro.disponibles} de ${libro.total} disponibles` : 'No disponible'}
         </p>
+
+        {esBibliotecario && (
+          <div className="mt-auto pt-3">
+            <button
+              type="button"
+              onClick={onEditar}
+              className="flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-emerald-900 py-2 text-sm font-medium text-white hover:bg-emerald-800"
+            >
+              <Pencil size={15} aria-hidden="true" /> Editar
+            </button>
+          </div>
+        )}
       </div>
     </article>
   )

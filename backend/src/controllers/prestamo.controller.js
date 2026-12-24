@@ -13,10 +13,6 @@ export const misPrestamos = async (req, res) => {
   res.json(await prestamoService.delAlumno(req.usuario.id));
 };
 
-export const alumnos = async (req, res) => {
-  res.json(await prestamoService.listarAlumnos());
-};
-
 export const prestar = async (req, res) => {
   res.status(201).json(await prestamoService.prestar(req.body));
 };

@@ -1,8 +1,8 @@
 import type { Alumno, EstadoPrestamo, PaginaPrestamos, Prestamo } from '../types/prestamo'
 import { api } from './client'
 
-export async function listarPrestamos(estado: EstadoPrestamo | undefined, pagina: number) {
-  const { data } = await api.get<PaginaPrestamos>('/prestamos', { params: { estado, pagina } })
+export async function listarPrestamos(estado: EstadoPrestamo | undefined, q: string, pagina: number) {
+  const { data } = await api.get<PaginaPrestamos>('/prestamos', { params: { estado, q: q || undefined, pagina } })
   return data
 }
 

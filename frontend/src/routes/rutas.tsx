@@ -1,12 +1,12 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { getAuth } from '../context/sesion'
 import { Layout } from '../layouts/Layout'
+import Alumnos from '../pages/Alumnos'
 import BuscarLibros from '../pages/BuscarLibros'
 import Catalogo from '../pages/Catalogo'
 import Login from '../pages/Login'
 import MisPrestamos from '../pages/MisPrestamos'
 import Prestamos from '../pages/Prestamos'
-import EnConstruccion from '../pages/EnConstruccion'
 import { INICIO } from './inicio'
 import { RutaProtegida } from './RutaProtegida'
 
@@ -34,7 +34,7 @@ export function Rutas() {
           <Route element={<RutaProtegida roles={['bibliotecario']} />}>
             <Route path="/prestamos" element={<Prestamos />} />
             <Route path="/buscar" element={<BuscarLibros />} />
-            <Route path="/alumnos" element={<EnConstruccion titulo="Alumnos" />} />
+            <Route path="/alumnos" element={<Alumnos />} />
           </Route>
         </Route>
       </Route>

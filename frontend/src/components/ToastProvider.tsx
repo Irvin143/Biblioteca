@@ -1,5 +1,5 @@
 import { CheckCircle2, X, XCircle } from 'lucide-react'
-import { useCallback, useMemo, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { ToastContext } from '../context/toast'
 
 type Tipo = 'exito' | 'error'
@@ -11,6 +11,14 @@ const ESTILOS = {
 
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [toasts, setToasts] = useState<{ id: string; tipo: Tipo; mensaje: string }[]>([])
+
+  const capa = useRef<HTMLDivElement>(null)
+
+  // Un popover comparte la capa superior con <dialog>; al reabrirlo queda encima
+  useEffect(() => {
+    capa.current?.hidePopover()
+    if (toasts.length > 0) capa.current?.showPopover()
+  }, [toasts])
 
   const cerrar = useCallback((id: string) => {
     setToasts((lista) => lista.filter((t) => t.id !== id))
@@ -33,7 +41,12 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       {children}
 
       {/* Móvil: centrado arriba. Escritorio: arriba a la derecha */}
-      <div className="pointer-events-none fixed inset-x-0 top-4 z-50 flex flex-col items-center gap-2 md:inset-x-auto md:right-4">
+      <div
+        ref={capa}
+        popover="manual"
+        className="pointer-events-none fixed inset-x-0 top-4 bottom-auto mx-auto my-0 overflow-visible border-0 bg-transparent p-0 md:right-4 md:left-auto md:mx-0"
+      >
+        <div className="flex flex-col items-center gap-2">
         {toasts.map(({ id, tipo, mensaje }) => {
           const { caja, icono, barra, Icono } = ESTILOS[tipo]
           return (
@@ -56,6 +69,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             </div>
           )
         })}
+        </div>
       </div>
     </ToastContext.Provider>
   )
