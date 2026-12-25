@@ -1,4 +1,4 @@
-import { Plus, Search } from 'lucide-react'
+import { Plus, Search,Pencil } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { errorDeApi } from '../api/openlibrary'
 import { listarAlumnos } from '../api/prestamos'
@@ -73,8 +73,14 @@ export default function Alumnos() {
             {
               titulo: 'Acciones',
               celda: (a) => (
-                <button type="button" onClick={() => setModal(a)} className="cursor-pointer font-medium text-emerald-800 hover:underline">
-                  Editar
+                <button
+                    type="button"
+                    onClick={() => setModal(a)}
+                    aria-label="Editar"
+                    title="Editar"
+                    className="cursor-pointer rounded-lg border border-emerald-200 p-1.5 text-emerald-800 hover:bg-emerald-50"
+                    >
+                    <Pencil size={16} aria-hidden="true" />
                 </button>
               ),
             },

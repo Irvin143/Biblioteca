@@ -3,6 +3,7 @@ import { buscarEnOpenLibrary, errorDeApi, registrarLibro, type Resultado } from 
 import { Paginacion } from '../components/Paginacion'
 import { useToast } from '../context/toast'
 import { urlPortada } from '../utils/portada'
+import { Minus, Plus } from 'lucide-react'
 
 const POR_PAGINA = 10
 
@@ -116,6 +117,7 @@ function EsqueletoResultados({ filas = 4 }: { filas?: number }) {
 function Fila({ libro, onRegistrado }: { libro: Resultado; onRegistrado: (olid: string) => void }) {
   const toast = useToast()
   const [guardando, setGuardando] = useState(false)
+  const [copias, setCopias] = useState(1)
 
   async function agregar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault()
@@ -157,10 +159,38 @@ function Fila({ libro, onRegistrado }: { libro: Resultado; onRegistrado: (olid: 
         <span className="text-sm font-medium text-emerald-800">Ya está en el catálogo</span>
       ) : (
         <form onSubmit={agregar} className="flex items-center gap-2 text-sm">
-          <label className="flex items-center gap-2 text-stone-600">
-            Copias
-            <input name="copias" type="number" min={1} max={50} defaultValue={1} required className="w-16 rounded-lg border border-stone-300 px-2 py-1.5" />
-          </label>
+          <div className="flex items-center gap-2 text-stone-600">
+  <span>Copias</span>
+  <div className="flex items-stretch overflow-hidden rounded-lg border border-stone-300 bg-white">
+    <button
+      type="button"
+      aria-label="Disminuir copias"
+      disabled={copias <= 1}
+      onClick={() => setCopias((c) => Math.max(1, c - 1))}
+      className="flex cursor-pointer items-center justify-center px-2.5 text-stone-600 hover:bg-stone-100 disabled:cursor-default disabled:opacity-40"
+    >
+      <Minus size={14} aria-hidden="true" />
+    </button>
+    <input
+      name="copias"
+      type="text"
+      inputMode="numeric"
+      readOnly
+      value={copias}
+      aria-label="Cantidad de copias"
+      className="w-10 border-x border-stone-200 py-1.5 text-center text-sm font-medium text-stone-900 focus:outline-none"
+    />
+    <button
+      type="button"
+      aria-label="Aumentar copias"
+      disabled={copias >= 50}
+      onClick={() => setCopias((c) => Math.min(50, c + 1))}
+      className="flex cursor-pointer items-center justify-center px-2.5 text-stone-600 hover:bg-stone-100 disabled:cursor-default disabled:opacity-40"
+    >
+      <Plus size={14} aria-hidden="true" />
+    </button>
+  </div>
+</div>
           <button disabled={guardando} className="cursor-pointer rounded-lg bg-emerald-900 px-4 py-2 font-semibold text-white hover:bg-emerald-800 disabled:cursor-wait disabled:opacity-60">
             {guardando ? 'Agregando…' : 'Agregar'}
           </button>

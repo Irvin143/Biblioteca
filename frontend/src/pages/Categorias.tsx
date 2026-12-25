@@ -1,4 +1,4 @@
-import { Plus, Search } from 'lucide-react'
+import { Plus, Search, Pencil, Trash2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { eliminarCategoria, listarCategorias } from '../api/categorias'
 import { errorDeApi } from '../api/openlibrary'
@@ -87,12 +87,26 @@ export default function Categorias() {
               titulo: 'Acciones',
               celda: (c) => (
                 <span className="inline-flex gap-4">
-                  <button type="button" onClick={() => setModal(c)} className="cursor-pointer font-medium text-emerald-800 hover:underline">
-                    Editar
-                  </button>
-                  <button type="button" onClick={() => setPorEliminar(c)} className="cursor-pointer font-medium text-red-700 hover:underline">
-                    Eliminar
-                  </button>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setModal(c)}
+                      aria-label="Editar"
+                      title="Editar"
+                      className="cursor-pointer rounded-lg border border-emerald-200 p-1.5 text-emerald-800 hover:bg-emerald-50"
+                    >
+                      <Pencil size={16} aria-hidden="true" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setPorEliminar(c)}
+                      aria-label="Eliminar"
+                      title="Eliminar"
+                      className="cursor-pointer rounded-lg border border-red-200 p-1.5 text-red-700 hover:bg-red-50"
+                    >
+                      <Trash2 size={16} aria-hidden="true" />
+                    </button>
+                  </div>
                 </span>
               ),
             },
