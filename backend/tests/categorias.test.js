@@ -3,7 +3,7 @@ import app from '../src/app.js';
 import sequelize from '../src/config/database.js';
 import { Categoria, Libro } from '../src/models/index.js';
 
-const NOMBRE = 'Categoría de prueba';
+const NOMBRE = 'Categoría de Prueba';
 const OLID = 'OL777777777W';
 let biblio;
 let alumno;
