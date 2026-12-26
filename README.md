@@ -26,7 +26,7 @@ La API usa el plan gratuito de Render: tras un rato sin uso, la primera petició
 
 ## Funcionalidades
 
-**Bibliotecario:** préstamos y devoluciones, exportación a CSV, catálogo y ejemplares, alta de libros desde Open Library (por título, autor o ISBN), alumnos y categorías.
+**Bibliotecario:** préstamos y devoluciones, exportación a CSV, catálogo y ejemplares, alta de libros desde Open Library (por título, autor o ISBN), alumnos, categorías y un dashboard con totales y gráficas.
 
 **Alumno:** consulta del catálogo y de sus préstamos, con aviso de préstamos vencidos y multa. No puede modificar datos.
 
