@@ -13,21 +13,45 @@ interface Props {
   onGuardado: () => void
 }
 
+function separarNombre(nombreCompleto?: string) {
+  const partes = (nombreCompleto ?? '').trim().split(/\s+/).filter(Boolean)
+  if (partes.length === 0) return { nombres: '', apellidoPaterno: '', apellidoMaterno: '' }
+  if (partes.length === 1) return { nombres: partes[0], apellidoPaterno: '', apellidoMaterno: '' }
+  if (partes.length === 2) return { nombres: partes[0], apellidoPaterno: partes[1], apellidoMaterno: '' }
+
+  // Toma las últimas dos palabras como apellidos y el resto como nombre(s)
+  return {
+    nombres: partes.slice(0, -2).join(' '),
+    apellidoPaterno: partes[partes.length - 2],
+    apellidoMaterno: partes[partes.length - 1],
+  }
+}
+
 export function ModalAlumno({ alumno, onCerrar, onGuardado }: Props) {
   const toast = useToast()
   const [guardando, setGuardando] = useState(false)
   const [verPassword, setVerPassword] = useState(false)
   const titulo = alumno ? 'Editar alumno' : 'Nuevo alumno'
+  const iniciales = separarNombre(alumno?.nombre)
 
   async function enviar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault()
     const datos = new FormData(evento.currentTarget)
+
+    const nombre = [
+      String(datos.get('nombres')).trim(),
+      String(datos.get('apellidoPaterno')).trim(),
+      String(datos.get('apellidoMaterno')).trim(),
+    ]
+      .filter(Boolean)
+      .join(' ')
+
     setGuardando(true)
     try {
       await guardarAlumno(
         {
-          nombre: String(datos.get('nombre')),
-          email: String(datos.get('email')),
+          nombre,
+          email: String(datos.get('email')).trim(),
           password: String(datos.get('password')) || undefined,
         },
         alumno?.id,
@@ -47,14 +71,35 @@ export function ModalAlumno({ alumno, onCerrar, onGuardado }: Props) {
       <h2 className="border-b border-stone-100 px-6 py-4 font-serif text-xl font-semibold text-stone-900">{titulo}</h2>
       <form onSubmit={enviar} className="grid gap-4 p-6">
         <CampoTexto
-          etiqueta="Nombre completo"
-          name="nombre"
+          etiqueta="Nombre(s)"
+          name="nombres"
           required
-          maxLength={120}
-          placeholder="Ej. Ana Torres López"
+          maxLength={60}
+          placeholder="Ej. Ana María"
           autoComplete="off"
-          defaultValue={alumno?.nombre}
+          defaultValue={iniciales.nombres}
         />
+
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <CampoTexto
+            etiqueta="Apellido paterno"
+            name="apellidoPaterno"
+            required
+            maxLength={60}
+            placeholder="Ej. Torres"
+            autoComplete="off"
+            defaultValue={iniciales.apellidoPaterno}
+          />
+          <CampoTexto
+            etiqueta="Apellido materno (opcional)"
+            name="apellidoMaterno"
+            maxLength={60}
+            placeholder="Ej. López"
+            autoComplete="off"
+            defaultValue={iniciales.apellidoMaterno}
+          />
+        </div>
+
         <CampoTexto
           etiqueta="Correo"
           name="email"
@@ -64,6 +109,7 @@ export function ModalAlumno({ alumno, onCerrar, onGuardado }: Props) {
           autoComplete="off"
           defaultValue={alumno?.email}
         />
+
         <div>
           <CampoTexto
             etiqueta={alumno ? 'Nueva contraseña (opcional)' : 'Contraseña'}
