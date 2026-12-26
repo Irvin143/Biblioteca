@@ -5,6 +5,7 @@ import Alumnos from '../pages/Alumnos'
 import BuscarLibros from '../pages/BuscarLibros'
 import Catalogo from '../pages/Catalogo'
 import Categorias from '../pages/Categorias'
+import Dashboard from '../pages/Dashboard'
 import Login from '../pages/Login'
 import MisPrestamos from '../pages/MisPrestamos'
 import Prestamos from '../pages/Prestamos'
@@ -33,6 +34,7 @@ export function Rutas() {
           </Route>
 
           <Route element={<RutaProtegida roles={['bibliotecario']} />}>
+            <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/prestamos" element={<Prestamos />} />
             <Route path="/buscar" element={<BuscarLibros />} />
             <Route path="/alumnos" element={<Alumnos />} />

@@ -10,6 +10,7 @@ import { useToast } from '../context/toast'
 
 const MENU: Record<Rol, { ruta: string; nombre: string }[]> = {
   bibliotecario: [
+    { ruta: '/dashboard', nombre: 'Dashboard' },
     { ruta: '/prestamos', nombre: 'Préstamos' },
     { ruta: '/catalogo', nombre: 'Catálogo' },
     { ruta: '/buscar', nombre: 'Agregar libros' },
