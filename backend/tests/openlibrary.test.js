@@ -49,7 +49,9 @@ test('busca, guarda en caché y no repite la petición', async () => {
 test('reintenta y responde 503 si Open Library está caída', async () => {
   jest.spyOn(console, 'error').mockImplementation(() => {});
   const get = jest.spyOn(cliente, 'get').mockRejectedValue(new Error('timeout'));
-  expect((await buscar('sin conexion')).status).toBe(503);
+  const res = await buscar('sin conexion');
+  expect(res.status).toBe(503);
+  expect(res.body.error).toMatch('Open Library no responde');
   expect(get).toHaveBeenCalledTimes(3);
   expect((await request(app).get('/api/libros').set('Authorization', token)).status).toBe(200);
 });

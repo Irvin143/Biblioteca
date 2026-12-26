@@ -6,9 +6,9 @@ Sistema de biblioteca escolar: catálogo alimentado por Open Library, ejemplares
 
 ## Despliegue
 
-| | URL |
+| | URL | 
 |---|---|
-| Frontend (Vercel) | PENDIENTE |
+| Frontend (Vercel) | https://bibliotecafront-seven.vercel.app |
 | URL base del API (Render) | https://biblioteca-api-964i.onrender.com/api |
 
 La API usa el plan gratuito de Render: tras un rato sin uso, la primera petición puede tardar cerca de un minuto. Las migraciones y los seeders se ejecutan en cada despliegue.
