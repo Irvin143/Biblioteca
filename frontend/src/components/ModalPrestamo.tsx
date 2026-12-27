@@ -91,8 +91,8 @@ export function ModalPrestamo({ onCerrar, onCreado }: Props) {
           </select>
         </label>
 
-        <div className="relative">
-          <label htmlFor="buscar-libro" className="block">Libro disponible</label>
+        <div className="relative min-w-0">
+            <label htmlFor="buscar-libro" className="block">Libro disponible</label>
 
           {libroSeleccionado ? (
             <div className="mt-1 flex items-center justify-between gap-2 rounded-lg border border-emerald-200 bg-emerald-50/70 px-3 py-2 text-stone-900">

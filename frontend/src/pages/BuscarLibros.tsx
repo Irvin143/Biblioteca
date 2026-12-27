@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { buscarEnOpenLibrary, errorDeApi, registrarLibro, type Resultado } from '../api/openlibrary'
+import { ModalAgregarLibro } from '../components/ModalAgregarLibro'
 import { Paginacion } from '../components/Paginacion'
 import { useToast } from '../context/toast'
 import { urlPortada } from '../utils/portada'
@@ -118,13 +119,18 @@ function Fila({ libro, onRegistrado }: { libro: Resultado; onRegistrado: (olid: 
   const toast = useToast()
   const [guardando, setGuardando] = useState(false)
   const [copias, setCopias] = useState(1)
+  const [eligiendo, setEligiendo] = useState(false)
 
-  async function agregar(evento: FormEvent<HTMLFormElement>) {
+  // El botón de la lista solo abre el modal; se guarda al confirmar
+  function pedirCategoria(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault()
-    const copias = Number(new FormData(evento.currentTarget).get('copias'))
+    setEligiendo(true)
+  }
+
+  async function agregar(categoriaId: number | null) {
     setGuardando(true)
     try {
-      await registrarLibro(libro, copias)
+      await registrarLibro(libro, copias, categoriaId)
       onRegistrado(libro.olid)
       toast.exito('Libro agregado al catálogo.')
     } catch (e) {
@@ -158,7 +164,7 @@ function Fila({ libro, onRegistrado }: { libro: Resultado; onRegistrado: (olid: 
       {libro.registrado ? (
         <span className="text-sm font-medium text-emerald-800">Ya está en el catálogo</span>
       ) : (
-        <form onSubmit={agregar} className="flex items-center gap-2 text-sm">
+        <form onSubmit={pedirCategoria} className="flex items-center gap-2 text-sm">
           <div className="flex items-center gap-2 text-stone-600">
   <span>Copias</span>
   <div className="flex items-stretch overflow-hidden rounded-lg border border-stone-300 bg-white">
@@ -191,10 +197,19 @@ function Fila({ libro, onRegistrado }: { libro: Resultado; onRegistrado: (olid: 
     </button>
   </div>
 </div>
-          <button disabled={guardando} className="cursor-pointer rounded-lg bg-emerald-900 px-4 py-2 font-semibold text-white hover:bg-emerald-800 disabled:cursor-wait disabled:opacity-60">
-            {guardando ? 'Agregando…' : 'Agregar'}
+          <button className="cursor-pointer rounded-lg bg-emerald-900 px-4 py-2 font-semibold text-white hover:bg-emerald-800">
+            Agregar
           </button>
         </form>
+      )}
+
+      {eligiendo && !libro.registrado && (
+        <ModalAgregarLibro
+          titulo={libro.titulo}
+          ocupado={guardando}
+          onConfirmar={agregar}
+          onCerrar={() => setEligiendo(false)}
+        />
       )}
     </li>
   )

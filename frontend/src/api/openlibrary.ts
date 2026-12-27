@@ -16,9 +16,13 @@ export async function buscarEnOpenLibrary(q: string, signal?: AbortSignal) {
   return data
 }
 
-export async function registrarLibro({ registrado, ...libro }: Resultado, copias: number) {
+export async function registrarLibro(
+  { registrado, ...libro }: Resultado,
+  copias: number,
+  categoriaId: number | null,
+) {
   void registrado // solo se usa en pantalla
-  await api.post('/libros', { ...libro, copias })
+  await api.post('/libros', { ...libro, copias, categoriaId })
 }
 
 export const errorDeApi = (error: unknown) =>

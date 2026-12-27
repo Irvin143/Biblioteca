@@ -35,7 +35,7 @@ export function Tabla<T extends { id: number }>({ columnas, filas, vacio = 'No h
 
       {/* Vista de tabla en escritorio */}
       <div className="mt-6 hidden overflow-x-auto rounded-xl border border-stone-200 bg-white md:block">
-        <table className="w-full text-left text-sm whitespace-nowrap">
+        <table className="w-full text-left text-sm">
           <thead className="bg-stone-100 text-stone-600">
             <tr>
               {columnas.map((c) => (
