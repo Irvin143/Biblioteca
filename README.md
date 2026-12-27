@@ -36,12 +36,20 @@ Además: búsqueda sin acentos, filtros, paginación y validación en frontend y
 
 Requisitos: Node 22 (o 20.19+) y PostgreSQL.
 
-Crea la base de datos:
+Crea la base de datos en tu PostgreSQL local:
 
 ```sql
 CREATE USER biblioteca WITH PASSWORD 'biblioteca';
 CREATE DATABASE biblioteca OWNER biblioteca;
 ```
+
+El usuario y la contraseña van dentro de `DATABASE_URL`. El `.env.example` ya trae los de estos comandos; si usas otro usuario, cámbialos ahí:
+
+```
+DATABASE_URL=postgres://USUARIO:CONTRASEÑA@localhost:5432/biblioteca
+```
+
+Si usas una base en la nube (como Neon), no necesitas crearla: pon su URL en `DATABASE_URL` y usa `DATABASE_SSL=true`.
 
 Backend (http://localhost:4000):
 
