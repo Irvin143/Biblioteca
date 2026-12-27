@@ -40,6 +40,8 @@ export function ModalCategoria({ categoria, onCerrar, onGuardado }: Props) {
         <CampoTexto
           etiqueta="Nombre"
           name="nombre"
+          pattern="[\p{L}\p{M} .'\-]+"
+          title="Solo puede llevar letras"
           required
           maxLength={60}
           placeholder="Ej. Historia"

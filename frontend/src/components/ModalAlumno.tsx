@@ -73,6 +73,8 @@ export function ModalAlumno({ alumno, onCerrar, onGuardado }: Props) {
         <CampoTexto
           etiqueta="Nombre(s)"
           name="nombres"
+          pattern="[\p{L}\p{M} .'\-]+"
+          title="Solo puede llevar letras"
           required
           maxLength={60}
           placeholder="Ej. Ana María"
@@ -84,6 +86,8 @@ export function ModalAlumno({ alumno, onCerrar, onGuardado }: Props) {
           <CampoTexto
             etiqueta="Apellido paterno"
             name="apellidoPaterno"
+            pattern="[\p{L}\p{M} .'\-]+"
+            title="Solo puede llevar letras"
             required
             maxLength={60}
             placeholder="Ej. Torres"
@@ -93,6 +97,8 @@ export function ModalAlumno({ alumno, onCerrar, onGuardado }: Props) {
           <CampoTexto
             etiqueta="Apellido materno (opcional)"
             name="apellidoMaterno"
+            pattern="[\p{L}\p{M} .'\-]+"
+            title="Solo puede llevar letras"
             maxLength={60}
             placeholder="Ej. López"
             autoComplete="off"
